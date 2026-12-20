@@ -162,13 +162,13 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  // Uniform materials are shared; swap colours according to the active innings.
  let p=f.progress,swing=f.swing;renderDirection=f.aim||1;activeClip=f.motionClip||window.CricketMotion?.choose(f.shotStyle,f.aim,f.deliveryType)||'straight-drive';activeReady=f.state==='delivery'?Math.min(1,p/.73):0;activeDelivery=f.deliveryType;
  let running=f.state==='flight'&&f.runAnimation>0,run=f.runAnimation||0,crossing=run*(f.runCount||1),travel=1-Math.abs((crossing%2)-1),batZ=running?.4+travel*19:.4,nonZ=running?19.4-travel*19:19.4;place(batter,-.56+(f.aim||0)*.11,batZ,0,running&&run>.22?'run-bat':'bat',running?run:swing);let savedReady=activeReady;activeReady=0;place(partner,-1.66,nonZ,Math.PI,running?'run-bat':'bat',running?run:0);activeReady=savedReady;
- let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.4+Math.max(0,1-p*2)*3:f.state==='waiting'?25-3*(f.runup||0):23;place(bowler,.35,bz,Math.PI,f.celebrate?'celebrate':moving?'bowl':f.state==='waiting'?'run':'stand',f.celebrate?f.celebrate:moving?p:f.runup||0);
+ let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.25-Math.min(1,p*2)*1.35:f.state==='waiting'?29-8.75*(f.runup||0):23;place(bowler,.35,bz,Math.PI,f.celebrate?'celebrate':moving?'bowl':f.state==='waiting'?'run':'stand',f.celebrate?f.celebrate:moving?p:f.runup||0);
  place(keeper,0,-1.55,0,'keeper',0);place(ump,1.97,21.4,Math.PI,'stand',0);
- const spots=[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
- fields.forEach((r,i)=>{let [x,z]=spots[i];if(f.fieldLayout==='close'){x*=.69;z=20+(z-20)*.69}else if(f.fieldLayout==='boundary'){x*=1.22;z=20+(z-20)*1.22}if(f.state==='fielding'&&i===(f.dir===-1?0:1)){let k=Math.min(1,f.fieldProgress);x+=(f.dir*8-x)*k*.5;z+=(18-z)*k*.5;place(r,x,z,Math.atan2(-x,10-z),k>.62?(f.fieldKind==='catch'?'catch':k>.86?'throw':'dive'):'run',k);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
+ const spots=window.CricketPhysics?.fieldSpots(f.fieldLayout)||[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
+ fields.forEach((r,i)=>{let [x,z]=spots[i];let c=f.chase;if(['flight','fielding'].includes(f.state)&&c?.i===i){place(r,c.x,c.z,c.heading,c.action,c.t);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
  ball.visible=!!f.ball;if(f.ball){ball.position.set(...f.ball);ball.rotation.x=p*22;ball.rotation.z=p*7;}
  let positions=[[1.65,2.02,-5.25],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[.22,.52,10],[0,.8,14],[0,.9,6]];
- let desired=cameraGoal.set(...positions[f.cam]),focus=focusGoal.set(...targets[f.cam]);let a=first?1:1-Math.exp(-Math.min(65,Math.max(1,now-(render.last||now)))/107);render.last=now;camera.position.lerp(desired,a);look.lerp(focus,a);camera.lookAt(look);first=false;
+ let desired=cameraGoal.set(...positions[f.cam]),focus=focusGoal.set(...targets[f.cam]);if(f.cam===1&&f.ball&&['flight','fielding'].includes(f.state)){focus.set(f.ball[0]*.65,Math.max(.7,f.ball[1]*.6),f.ball[2]*.73+3);desired.set(f.ball[0]*.25+13,8.5+Math.min(7,Math.abs(f.ball[2])*.16),f.ball[2]*.37-12);}let a=first?1:1-Math.exp(-Math.min(65,Math.max(1,now-(render.last||now)))/107);render.last=now;camera.position.lerp(desired,a);look.lerp(focus,a);camera.lookAt(look);first=false;
  renderer.render(scene,camera);canvas.style.display='block';el.style.visibility='hidden';return true
 }
 function fallback(){canvas.style.display='none';el.style.visibility='visible'}
