@@ -126,7 +126,7 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.4+Math.max(0,1-p*2)*3:f.state==='waiting'?25-3*(f.runup||0):23;place(bowler,.35,bz,Math.PI,f.celebrate?'celebrate':moving?'bowl':f.state==='waiting'?'run':'stand',f.celebrate?f.celebrate:moving?p:f.runup||0);
  place(keeper,0,-1.55,0,'keeper',0);place(ump,1.8,21.4,Math.PI,'stand',0);
  const spots=[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
- fields.forEach((r,i)=>{let [x,z]=spots[i];if(f.state==='fielding'&&i===(f.dir===-1?0:1)){let k=Math.min(1,f.fieldProgress);x+=(f.dir*8-x)*k*.5;z+=(18-z)*k*.5;place(r,x,z,Math.atan2(-x,10-z),k>.62?(f.fieldKind==='catch'?'catch':k>.86?'throw':'dive'):'run',k);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
+ fields.forEach((r,i)=>{let [x,z]=spots[i];if(f.fieldLayout==='close'){x*=.69;z=20+(z-20)*.69}else if(f.fieldLayout==='boundary'){x*=1.22;z=20+(z-20)*1.22}if(f.state==='fielding'&&i===(f.dir===-1?0:1)){let k=Math.min(1,f.fieldProgress);x+=(f.dir*8-x)*k*.5;z+=(18-z)*k*.5;place(r,x,z,Math.atan2(-x,10-z),k>.62?(f.fieldKind==='catch'?'catch':k>.86?'throw':'dive'):'run',k);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
  ball.visible=!!f.ball;if(f.ball){ball.position.set(...f.ball);ball.rotation.x=p*22;ball.rotation.z=p*7;}
  let positions=[[3.5,3.0,-7.7],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[0,1.0,12],[0,.8,14],[0,.9,6]];
  let desired=cameraGoal.set(...positions[f.cam]),focus=focusGoal.set(...targets[f.cam]);let a=first?1:Math.min(.3,Math.max(.06,(now-(render.last||now))/105));render.last=now;camera.position.lerp(desired,a);look.lerp(focus,a);camera.lookAt(look);first=false;
