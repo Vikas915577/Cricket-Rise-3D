@@ -1,0 +1,64 @@
+/* Match view: full-viewport game presentation, compact broadcast HUD and overlay settings. */
+.wrap:has(#playView:not([hidden])){max-width:none;padding:0;background:#0a1019;min-height:100dvh}
+.wrap:has(#playView:not([hidden]))>.top,.wrap:has(#playView:not([hidden]))>.game-nav,.wrap:has(#playView:not([hidden]))>.footer{display:none}
+#playView:not([hidden]){display:block;position:relative;margin:0;width:100%}
+#playView>.game{position:relative;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:520px;border:0;border-radius:0;background:#0b1320;overflow:hidden}
+#playView .match-topline{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#101b29;border-bottom:1px solid #31404e;padding:5px 15px}
+.match-topline>span{font-size:12px;font-weight:900;letter-spacing:.13em;color:#e8cca0}
+.match-topline>div{display:flex;gap:6px}
+.match-topline button{border:1px solid #354b60;background:#152636;border-radius:4px;font-size:13px;min-height:34px;padding:7px 13px}
+#playView .score{flex:none;display:grid;grid-template-columns:minmax(155px,1.9fr) 1fr 1fr 1fr;gap:0;background:linear-gradient(100deg,#122c42,#111b2a 54%,#101722);border:0;border-left:5px solid #d7b97e;border-radius:0;padding:0;min-height:62px}
+#playView .score>div{padding:7px 17px;border-right:1px solid #ffffff14;display:flex;flex-direction:column;justify-content:center}
+#playView .score small{color:#b8c5d1;font-size:10px;letter-spacing:.075em}
+#playView .score strong{font-size:clamp(22px,3vw,34px);line-height:1.05;color:#f5f3f0;font-weight:900;font-style:normal}
+#playView #opponentName{font-size:9px;opacity:.78}
+#playView .stage{flex:1;position:relative;width:100%;height:auto!important;min-height:160px;aspect-ratio:auto!important;border:0;border-radius:0;overflow:hidden}
+#playView .stage>canvas{position:absolute;inset:0;width:100%;height:100%}
+#playView .stadium-label{top:10px;left:12px;background:#0b1628dd;border:1px solid #ffffff25;border-radius:4px;color:#fff;padding:8px 12px;max-width:48%}
+#playView .focus-toggle{right:12px;top:10px;border-radius:4px;padding:7px 12px;background:#101b29ea;border:1px solid #81909e44;color:#f3e4c6}
+#playView .quick-pause{right:142px}
+#playView .overlay{padding:clamp(18px,4vw,54px);background:linear-gradient(90deg,#07121fe8 0%,#101e2bba 39%,#08162018 85%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+#playView .overlay h2{font-size:clamp(36px,6vw,80px);line-height:.94;text-transform:uppercase;max-width:650px;margin:8px 0;color:white;letter-spacing:-.05em}
+#playView .overlay p{max-width:380px;font-size:15px;line-height:1.45}
+#playView .overlay .eyebrow{color:#eed2a1}
+#playView .overlay .main{border-radius:4px;background:#e6c78f;color:#10151d;font-weight:900;padding:13px 27px}
+#playView .broadcast{flex:none;display:flex;padding:6px 14px;gap:12px;align-items:center;background:#101a29;border-top:1px solid #465061;min-height:30px;font-size:12px;white-space:nowrap;overflow:hidden}
+.match-ticker{font-size:12px;letter-spacing:.10em;color:#ebce9b;font-weight:800;min-width:126px}
+#commentary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playView .controls{flex:none;background:#101a29;border:0;border-top:1px solid #3a4650;padding:9px clamp(10px,3.5vw,42px) max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:5px 18px}
+#playView .delivery-info{grid-column:1/-1;font-size:12px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:5px}
+#playView .skill-line{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:#a4bfcb}
+#playView .bat-skill{grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#playView .bat-skill[hidden]{display:none!important}
+.bat-skill label{font-size:11px;letter-spacing:.035em;display:flex;gap:6px;align-items:center;color:#adc0ce}
+.bat-skill select{font-size:12px;padding:5px 24px 5px 8px;border-radius:4px;border:1px solid #425465;background:#172839;color:#f7f2e8;min-height:31px}
+#playView .timingtitle{grid-column:1/-1;margin:0;font-size:11px;color:#a9c0d0}
+#playView .meter{grid-column:1/-1;height:9px;border-radius:2px;margin:0}
+#playView .aim-controls,#playView .actions{margin:0;display:grid;gap:6px}
+#playView .aim-controls{grid-template-columns:repeat(3,1fr);align-content:center}
+#playView .actions{grid-template-columns:repeat(3,1fr) 1.35fr}
+#playView .aim-controls button,#playView .actions button{min-height:44px;border-radius:4px;font-size:12px;padding:8px 7px;background:#1c2e3e;border:1px solid #465768;touch-action:manipulation}
+#playView .actions .shot.active,#playView .aim-active{background:#4c4735;color:#fff0c7;border-color:#d8bd83}
+#playView #hit{color:#131b21;background:#e7c98e;border:1px solid #eacc98;font-weight:900}
+#playView #hit:disabled{opacity:.42}
+#playView #controlHelp{grid-column:1/-1;font-size:11px;color:#8197a5;margin:1px 0 0}
+#playView>.panel{position:absolute;display:none;z-index:20;top:0;right:0;bottom:0;width:min(390px,100vw);max-height:100dvh;overflow:auto;border-radius:0;background:#121d2a;box-shadow:-18px 0 55px #0009;border:1px solid #52616f;padding:20px}
+#playView.setup-open>.panel{display:block}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.drawer-head h2{font-size:22px;margin:0}.drawer-head button{background:#243646;border-radius:4px;font-size:12px}
+.replay-badge{position:absolute;top:52px;left:12px;background:#af312d;color:#fff;padding:7px 12px;font-size:12px;font-weight:800;z-index:6;border-radius:3px;letter-spacing:.08em}
+#playView .impact{font-size:clamp(22px,5vw,62px);text-shadow:0 3px 18px #000d}
+@media(max-width:700px) and (orientation:portrait){
+ #playView>.game{height:100dvh;min-height:520px}#playView .match-topline{padding:5px 8px}#playView .score{grid-template-columns:minmax(105px,1.6fr) .8fr .8fr 1fr;min-height:58px}#playView .score>div{padding:6px 8px}#playView .score strong{font-size:21px}#playView .score small{font-size:9px}#playView .controls{grid-template-columns:1fr;padding:8px 9px max(9px,env(safe-area-inset-bottom));gap:5px}
+ #playView .aim-controls,#playView .actions{grid-column:1/-1}#playView .aim-controls button{min-height:34px}#playView .actions button{min-height:44px}#playView .delivery-info{font-size:10px}#playView .skill-line{font-size:10px}
+ #playView .overlay h2{font-size:42px}#playView .overlay p{font-size:13px;max-width:240px}#playView .overlay .eyebrow{font-size:10px}#playView .overlay{padding:20px}
+ #playView .broadcast{padding:5px 8px;font-size:10px}.match-ticker{min-width:65px;font-size:10px}#playView #controlHelp{display:none}
+ #playView .stadium-label{font-size:9px;max-width:40%;padding:6px}#playView .focus-toggle{font-size:10px;padding:6px 8px}#playView .quick-pause{right:106px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #playView>.game{height:100dvh;min-height:300px}#playView .match-topline{padding:2px 10px}#playView .match-topline button{min-height:24px;font-size:11px;padding:3px 8px}
+ #playView .score{min-height:38px}#playView .score>div{padding:3px 10px}#playView .score small{font-size:8px}#playView .score strong{font-size:19px}
+ #playView .stage{min-height:110px}#playView .overlay h2{font-size:30px}#playView .overlay p{font-size:11px;margin:3px 0 8px}#playView .overlay .main{padding:6px 12px}
+ #playView .controls{padding:4px 11px 5px;gap:3px 10px}#playView .delivery-info,#playView .skill-line,#playView .timingtitle{font-size:9px}#playView .bat-skill select{min-height:22px;padding:2px 6px;font-size:10px}#playView .bat-skill label{font-size:9px}
+ #playView .aim-controls button,#playView .actions button{min-height:31px!important;font-size:10px;padding:3px 6px}#playView #controlHelp,#playView .broadcast{display:none}#playView .meter{height:6px}
+ #playView .focus-toggle{font-size:10px;min-height:25px;padding:4px 7px}#playView .quick-pause{right:107px}
+}
