@@ -1,0 +1,64 @@
+/* Original clubhouse art direction. Portraits are fictional game characters. */
+#careerView,#auctionView{max-width:1320px;margin:auto;padding:26px clamp(16px,3.2vw,42px) 48px;color:#f4f2eb}
+#careerView .career-hero{grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);padding:0;min-height:330px;overflow:hidden;background:linear-gradient(120deg,#122435,#09141e 68%);border:1px solid #35485a;border-radius:6px;box-shadow:none}
+#careerView .career-hero>div:first-child{padding:clamp(22px,4vw,48px);align-self:center}
+#careerView .career-hero h2{font-size:clamp(32px,4.4vw,60px);line-height:.98;letter-spacing:-.04em;text-transform:uppercase;margin:12px 0 18px;font-weight:850}
+#careerView .career-hero p{max-width:36ch;color:#ced9df;font-size:16px}
+#careerView .player-card{background:linear-gradient(0deg,#0b1722,#233c48);border:0;border-left:1px solid #40515e;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 18px;margin:0;border-radius:0;min-height:300px;overflow:hidden}
+#careerView .career-portrait{position:relative;width:100%;aspect-ratio:1.05;max-width:310px;min-height:210px;background-position:0 0;border:0;border-radius:0;box-shadow:none;margin:auto;mask-image:linear-gradient(#000 85%,transparent);background-size:400% 300%}
+#careerView .player-shirt{position:absolute;right:12px;bottom:22px;display:grid;place-items:center;width:62px;height:72px;border:1px solid #f3e5b9;border-radius:6px;clip-path:none;font-size:28px;color:#fff;box-shadow:0 5px 15px #0008}
+#careerView .player-name{font-size:25px;font-weight:850;margin:3px 0}
+#careerView .career-stats{gap:1px;border:1px solid #324556;background:#324556;border-radius:4px;overflow:hidden}
+#careerView .career-stat{border-radius:0;border:0;background:#142433;padding:18px 20px}
+#careerView .career-stat strong{color:#f3d49b;font-size:28px}
+#careerView .hub-card,#auctionView .hub-card{background:#101e2b;border:1px solid #35485a;border-radius:5px;box-shadow:none}
+#careerView .hub-card h3,#auctionView h3{font-size:21px;letter-spacing:-.02em}
+#careerView .hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#careerView .skill-row{border-color:#30485a;padding:16px 0}
+#careerView .rank-row{border-radius:3px}
+#auctionView .hub-heading h2{font-size:clamp(32px,4vw,54px);text-transform:uppercase;letter-spacing:-.035em}
+#auctionView .team-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0}
+#auctionView .team-tile{min-height:130px;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:linear-gradient(135deg,#24384b,#101d2b);border:1px solid #405363;font-size:14px;text-align:center;padding:12px}
+#auctionView .team-tile.selected{border:2px solid #f2cf91;background:linear-gradient(135deg,#364958,#1a2530);box-shadow:inset 0 -3px #e4c48c}
+#auctionView .team-emblem{position:relative;display:grid;place-items:center;width:68px;height:74px;flex:0 0 auto;isolation:isolate;clip-path:polygon(50% 0,96% 17%,91% 67%,50% 100%,9% 67%,4% 17%);background:var(--club-colour);color:#f7f7ef;border:0;border-radius:0;font-size:15px;font-weight:900;letter-spacing:.04em;text-shadow:0 1px 2px #0009}
+#auctionView .team-emblem:before{content:"";position:absolute;inset:3px;background:repeating-linear-gradient(var(--angle,145deg),#182b3b 0 12px,#263b4d 12px 16px);clip-path:inherit;z-index:-1}
+#auctionView .team-emblem:after{content:"";position:absolute;inset:11px 13px 35px;border-top:4px solid var(--club-colour);border-bottom:2px solid var(--club-colour);transform:skewX(-22deg);opacity:.85}
+#auctionView .team-emblem[data-team="1"],#auctionView .team-emblem[data-team="6"]{clip-path:polygon(50% 0,100% 25%,85% 78%,50% 100%,15% 78%,0 25%)}
+#auctionView .team-emblem[data-team="2"],#auctionView .team-emblem[data-team="7"]{--angle:45deg;clip-path:polygon(18% 0,82% 0,100% 36%,82% 91%,50% 100%,18% 91%,0 36%)}
+#auctionView .team-emblem[data-team="3"],#auctionView .team-emblem[data-team="8"]{--angle:90deg;clip-path:polygon(50% 0,100% 42%,70% 100%,30% 100%,0 42%)}
+#auctionView .team-emblem[data-team="4"],#auctionView .team-emblem[data-team="9"]{--angle:0deg;clip-path:polygon(0 10%,50% 0,100% 10%,100% 60%,50% 100%,0 60%)}
+#auctionView .auction-head{display:grid;grid-template-columns:1.4fr 1fr .7fr;gap:0;background:#142739;border:1px solid #3e5364;border-radius:4px}
+#auctionView .auction-head>div{padding:14px 20px;min-width:0;border-right:1px solid #3c4c5a}
+#auctionView .auction-head .team-emblem{width:44px;height:48px;font-size:10px}
+#auctionView .auction-head strong{font-size:clamp(20px,3vw,32px);color:#f1d39c}
+.purse-track{height:5px;background:#3b4c58;margin-top:9px}.purse-track i{display:block;width:100%;height:100%;background:#d0b074;transition:width .2s}
+#auctionView .auction-layout{grid-template-columns:minmax(0,1.7fr) minmax(240px,.9fr);gap:14px}
+#auctionView .lot-card{position:relative;display:grid;grid-template-columns:minmax(160px,.9fr) minmax(0,1.1fr);background:#111e2b;border:1px solid #435969;border-radius:5px;overflow:hidden;min-height:340px;align-items:stretch}
+#auctionView #lotPortrait{position:relative;width:100%;height:100%;min-height:280px;aspect-ratio:auto;margin:0;border:0;border-radius:0;color:transparent;box-shadow:none;display:block;background-size:400% 300%}
+#auctionView #lotStamp{position:absolute;bottom:14px;left:14px;padding:9px 14px;font-size:15px;font-weight:800;color:#fff;background:#142b3bdb;letter-spacing:.06em;border:1px solid #c4d4dc}
+#auctionView #lotStamp:empty{display:none}
+#auctionView .lot-details{padding:22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#auctionView #lotName{font-size:clamp(24px,3vw,39px);line-height:1.04;text-transform:uppercase;margin:0}
+#auctionView .bid-price{border-block:1px solid #3e5365;padding:10px 0;margin:5px 0;background:none}
+#auctionView .bid-price strong{font-size:clamp(26px,3.1vw,40px);color:#f3d49b}
+#auctionView .bid-controls{display:flex;gap:7px;flex-wrap:wrap}
+#auctionView .bid-controls button{min-height:44px;flex:1 1 auto}
+#auctionView .auction-feed{padding:16px}
+#auctionView #auctionLog{max-height:240px;overflow:auto;scrollbar-color:#617787 #162637}
+#auctionView .log-entry{padding:10px 2px;border-bottom:1px solid #314858;font-size:13px}
+.rival-purses{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0 12px}.rival-purses>div{background:#1d3141;padding:6px 8px;font-size:12px;color:#c8d8e0;display:flex;justify-content:space-between;gap:6px}.rival-purses b{color:#f1d39c}
+.squad-balance{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.squad-balance>div{border:1px solid #344b5c;background:#182b3b;padding:11px 10px;font-size:13px;color:#b5c4ce}.squad-balance strong{display:block;color:#f1d39c;font-size:22px;margin-bottom:3px}
+.squad-tools{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:14px 0}.squad-tools label{display:grid;gap:4px;font-size:13px;color:#b8c7d2}.squad-tools input,.squad-tools select{width:100%;min-height:42px;background:#101d2a;color:#fff;border:1px solid #536a7a;border-radius:4px;padding:9px}
+#auctionView .squad-row{display:grid;grid-template-columns:1.65fr .8fr .5fr .7fr 1.2fr;align-items:center;border:0;border-bottom:1px solid #324657;padding:8px 0;gap:10px;border-radius:0}
+.squad-identity{display:flex;align-items:center;gap:9px;min-width:0}.squad-identity b{overflow-wrap:anywhere;font-size:14px}.squad-portrait.portrait{width:36px;height:42px;min-width:36px;aspect-ratio:auto;border-radius:3px;border:0;margin:0;background-size:400% 300%}
+#auctionView .xi-actions{display:flex;gap:4px;justify-content:flex-end}#auctionView .xi-actions button{min-height:38px;font-size:12px;padding:6px 8px}#auctionView .squad-row.is-xi{border-left:3px solid #ceb681;padding-left:8px;background:#1a2b39}
+@media(max-width:850px){#careerView .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#auctionView .auction-layout{grid-template-columns:1fr}#auctionView .team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:590px){#careerView,#auctionView{padding:16px 12px 30px}#careerView .career-hero{grid-template-columns:1fr 106px;min-height:220px}#careerView .career-hero>div:first-child{padding:18px 12px}#careerView .career-hero h2{font-size:26px}#careerView .career-hero p{font-size:13px}#careerView .player-card{min-height:0;padding-bottom:12px}#careerView .career-portrait{min-height:116px;aspect-ratio:1;background-position:0 0}#careerView .player-shirt{width:36px;height:42px;bottom:10px;right:4px;font-size:17px}#careerView .player-name{font-size:14px;text-align:center}#careerView #contractLabel{font-size:11px;text-align:center}#careerView .hub-grid{grid-template-columns:1fr}#careerView .career-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#careerView .career-stat{padding:10px}#careerView .career-stat strong{font-size:22px}#auctionView .team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#auctionView .team-tile{min-height:108px}#auctionView .team-emblem{width:52px;height:58px;font-size:12px}#auctionView .auction-head{grid-template-columns:1fr 1fr}#auctionView #auctionClub{grid-column:1/-1;border-bottom:1px solid #405261}#auctionView .auction-head>div{padding:10px}#auctionView .lot-card{grid-template-columns:1fr;min-height:0}#auctionView #lotPortrait{height:280px;aspect-ratio:auto;max-width:280px;justify-self:center;min-height:0}#auctionView .lot-details{padding:14px}#auctionView .squad-tools{grid-template-columns:1fr 1fr}#auctionView .squad-tools label:first-child{grid-column:1/-1}#auctionView .squad-balance{grid-template-columns:repeat(2,1fr)}#auctionView .squad-row{grid-template-columns:1fr auto auto;gap:6px}#auctionView .squad-row>.xi-actions{grid-column:1/-1;justify-content:stretch}#auctionView .xi-actions button{flex:1;min-height:42px}#auctionView .squad-row>small:nth-child(4){grid-column:2/-1}}
+@media(max-height:550px) and (orientation:landscape){#playView .controls{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(4px,env(safe-area-inset-bottom))}#playView .actions button,#playView .aim-controls button{min-height:36px!important}#playView .match-topline{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}}
+#auctionView .hub-heading{margin-bottom:12px;padding:16px 20px}
+#auctionView .auction-head>div{padding-block:10px}
+#auctionView .lot-card{align-items:center;min-height:0}
+#auctionView #lotPortrait{width:100%;height:auto;aspect-ratio:1;min-height:0;max-width:340px;justify-self:center;align-self:start}
+#auctionView .lot-details{padding:18px}
+#auctionView .auction-head #auctionClub{display:flex;align-items:center;gap:12px}
+@media(max-width:590px){#auctionView #lotPortrait{width:min(100%,280px);height:auto;aspect-ratio:1}#auctionView .lot-details{padding:14px}}
