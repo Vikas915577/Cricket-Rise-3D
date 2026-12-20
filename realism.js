@@ -39,9 +39,9 @@ const batter=rig(true,'blue'),partner=rig(true,'blue'),bowler=rig(false,'red'),k
 const ball=mesh(scene,sphere,mat('#eee9d2',.48),[0,1,10],[.085,.085,.085],true);
 function pose(r,kind,t,dir=1){
  let run=kind==='run'||kind==='bowl',swing=kind==='bat'?Math.sin(Math.PI*Math.min(1,t)):0,phase=t*12,step=run?Math.sin(phase)*.58:0;
- r.body.rotation.set(kind==='bat'?.07-.15*swing:run?.2:0,kind==='bat'?-.32*swing:0,0);
+ r.body.rotation.set(kind==='bat'?.10-.22*swing:run?.23:0,kind==='bat'?-.64*swing:kind==='bowl'?-.4*Math.sin(t*Math.PI):0,0);
  for(let i=0;i<2;i++){let sign=i?1:-1;let a=r.arms[i],l=r.legs[i];a.shoulder.rotation.set(run?sign*step*.95:kind==='bat'?-0.68-swing*.85:0,0,sign*.12+(kind==='bat'?sign*.20:0));a.elbow.rotation.x=kind==='bat'?-1.12+swing*.65:run?-.82:-.16;l.hip.rotation.x=sign*step+(kind==='bat'?-.11:0);l.knee.rotation.x=run?Math.max(0,-sign*step)*.95:kind==='bat'?.11:0;}
- if(kind==='bowl'){r.arms[1].shoulder.rotation.x=-(Math.PI*2*Math.min(1,t));r.arms[1].elbow.rotation.x=-.1;}
+ if(kind==='bowl'){r.arms[1].shoulder.rotation.x=-(Math.PI*2*Math.min(1,t));r.arms[1].elbow.rotation.x=-.1;r.arms[0].shoulder.rotation.x=-1.1*Math.sin(t*Math.PI);r.body.rotation.z=.21*Math.sin(t*Math.PI);}
  if(kind==='catch'){for(let a of r.arms){a.shoulder.rotation.x=-2.0;a.elbow.rotation.x=-.25;}}
 }
 function place(r,x,z,rot,kind,t){r.root.position.set(x,0,z);r.root.rotation.y=rot;pose(r,kind,t);}
@@ -52,8 +52,8 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  arena.visible=!f.localGround;local.visible=f.localGround;cloth.color.set(f.innings==='bat'?(f.colour||'#174b63'):'#8c2529');other.color.set(f.innings==='bat'?'#8c2529':(f.colour||'#174b63'));
  // Uniform materials are shared; swap colours according to the active innings.
  let p=f.progress, swing=f.swing;
- place(batter,-.56,.4,0,'bat',swing);place(partner,.7,19.4,Math.PI,'bat',0);
- let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.4+Math.max(0,1-p*2)*3:23;place(bowler,.35,bz,Math.PI,moving?'bowl':'stand',p);
+ place(batter,-.56+(f.aim||0)*.11,.4,0,'bat',swing);if(f.shotStyle==='loft')batter.body.rotation.x-=.17*swing;if(f.shotStyle==='defence')batter.body.rotation.x+=.18*swing;place(partner,.7,19.4,Math.PI,'bat',0);
+ let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.4+Math.max(0,1-p*2)*3:f.state==='waiting'?25-3*(f.runup||0):23;place(bowler,.35,bz,Math.PI,moving?'bowl':f.state==='waiting'?'run':'stand',moving?p:f.runup||0);
  place(keeper,0,-1.55,0,'stand',0);place(ump,1.8,21.4,Math.PI,'stand',0);
  const spots=[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
  fields.forEach((r,i)=>{let [x,z]=spots[i];if(f.state==='fielding'&&i===(f.dir===-1?0:1)){let k=Math.min(1,f.fieldProgress);x+=(f.dir*8-x)*k*.5;z+=(18-z)*k*.5;place(r,x,z,Math.atan2(-x,10-z),'run',k);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
