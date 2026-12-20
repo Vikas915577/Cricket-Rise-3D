@@ -113,10 +113,11 @@ function pose(r,kind,t,dir=1){
  if(kind==='celebrate'){let k=Math.sin(t*Math.PI);for(let a of r.arms){a.shoulder.rotation.x=-2.55*k;a.elbow.rotation.x=-.35;}r.body.position.y+=.06*k;}
 }
 function place(r,x,z,rot,kind,t){r.root.position.set(x,0,z);r.root.rotation.set(0,rot,0);pose(r,kind,t,renderDirection);}
-let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high';
- function configure(q){preset=q;quality=q==='low'?1:q==='high'?1.8:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));renderer.shadowMap.enabled=q!=='low';crowd.count=q==='low'?1200:3000;sizeW=0;avg=16.7;lastFrame=0;count=0;}
+let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high',goodWindows=0;
+ function configure(q){preset=q;quality=q==='low'?1:q==='high'?1.8:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));renderer.shadowMap.enabled=q!=='low';crowd.count=q==='low'?1200:3000;sizeW=0;avg=16.7;lastFrame=0;count=0;goodWindows=0;}
  configure('auto');
-function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientHeight;if(w<2||h<2)return false;let now=performance.now();if(lastFrame){let dt=now-lastFrame;if(dt<150){avg=avg*.95+dt*.05;if(preset==='auto'&&++count%90===0&&avg>28){quality=Math.max(.85,quality-.20);renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));crowd.count=avg>38?1200:2100;renderer.shadowMap.enabled=avg<38;sizeW=0}}}lastFrame=now;
+function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientHeight;if(w<2||h<2)return false;let now=performance.now(),live=['delivery','aim','bowled','fielding','flight','waiting'].includes(f.state)&&!f.paused;
+ if(live&&lastFrame){let dt=now-lastFrame;if(dt<90){avg=avg*.94+dt*.06;if(preset==='auto'&&++count%100===0){let prev=quality;if(avg>29){quality=Math.max(.85,quality-.15);goodWindows=0;}else if(avg<19){if(++goodWindows>=3){quality=Math.min(1.5,quality+.1);goodWindows=0;}}else goodWindows=0;if(prev!==quality){renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));sizeW=0;}crowd.count=quality<1.01?1200:quality<1.3?2100:3000;renderer.shadowMap.enabled=quality>=1.08;}}}lastFrame=live?now:0;
  if(w!==sizeW||h!==sizeH){sizeW=w;sizeH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  if(f.night!==lastNight){lastNight=f.night;scene.background.set(f.night?'#14243c':'#8eb8d1');scene.fog.color.copy(scene.background);sun.intensity=f.night?1.3:3.1;light.intensity=f.night?1.15:1.55;fill.intensity=f.night?2.2:.55;renderer.toneMappingExposure=f.night?1.3:1.17;}
  arena.visible=!f.localGround;local.visible=f.localGround;cloth.color.set(f.innings==='bat'?(f.colour||'#174b63'):'#8c2529');other.color.set(f.innings==='bat'?'#8c2529':(f.colour||'#174b63'));
