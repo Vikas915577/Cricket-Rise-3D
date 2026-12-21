@@ -1,0 +1,16 @@
+/* Match-only control simplification; preserve all existing hub and renderer layouts. */
+#playView.simple-controls .foot-strip,
+#playView.simple-controls .stick-front,
+#playView.simple-controls .stick-back,
+#playView.simple-controls .advanced-bowl {display:none!important}
+#playView.simple-controls .bat-left {display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+#playView.simple-controls .bat-left .thumb-caption{width:100%}
+#playView.simple-controls .aim-stick:after {display:none}
+#playView.simple-controls .aim-stick{touch-action:none}
+#playView.simple-controls .bowl-type-select{grid-column:1/-1}
+#playView.simple-controls .bowl-options .release-button{grid-column:1/-1;min-height:44px}
+#playView.simple-controls .bowl-options{align-content:center}
+#playView.simple-controls #pitchReadout{font-size:12px}
+#playView .control-mode-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+#playView .control-mode-row button{min-height:44px;flex:1}
+#playView .control-mode-row small{flex:1;color:#b7cbd9;font-size:13px}
