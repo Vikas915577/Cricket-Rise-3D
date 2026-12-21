@@ -9,18 +9,18 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pitches={
  hard:{label:'Hard surface',restitution:.73,grip:.86,seam:.82,roll:3.1}
 };
 const fields=[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
-function surface(k){return pitches[k]||pitches.balanced}
+function surface(k){if(typeof k!=='object'||!k)return pitches[k]||pitches.balanced;let p=pitches[k.base]||pitches.balanced,w=clamp(k.wear||0,0,1),dew=clamp(k.dew||0,0,.35);return {...p,restitution:p.restitution*(1-w*.10),grip:clamp(p.grip-w*.06+dew*.09,.5,.95),seam:p.seam*(1+w*.18-dew*.8),roll:p.roll*(1+w*.10-dew*.45)}}
 // Ballistic delivery in metre coordinates. The release-to-contact point is
 // paced for accessibility by the match clock, without changing flight geometry.
 function delivery(d,t,pitch='balanced'){
- const s=surface(pitch),p=clamp(t/.82,0,1.22),startZ=20.25,land=clamp(d.land??6.9,2.4,12),contactZ=.72;
+ const s=surface(pitch),p=clamp(t/.82,0,1.22),startZ=20.25,land=clamp(d.land??6.9,1.15,12.4),contactZ=.72;
  const metres=startZ-contactZ,speed=(d.speed||136)/3.6,flight=metres/speed;
  const bounceT=(startZ-land)/metres*flight,sec=p*flight,releaseY=2.08,g=9.81;
  const initialY=(.085-releaseY+.5*g*bounceT*bounceT)/bounceT,downV=initialY-g*bounceT;
  const post=Math.max(0,sec-bounceT),lift=-downV*s.restitution;
  let y=sec<=bounceT?releaseY+initialY*sec-.5*g*sec*sec:.085+lift*post-.5*g*post*post;
  const seam=(d.seam||0)*s.seam,after=Math.max(0,(sec-bounceT)/flight);
- const x=(d.line||0)*p+seam*Math.sin(Math.PI*Math.min(p,1))+(p>=1?0:after*(1-p)*seam);
+ const x=(d.line||0)*p+seam*Math.sin(Math.PI*Math.min(p,1))+(p>=1?after*seam*.8:after*seam*.8);
  return [x,Math.max(.085,y),startZ-metres*p];
 }
 function fieldSpots(layout='balanced'){let scale=layout==='boundary'?1.15:layout==='close'?.69:1;return fields.map(([x,z])=>[x*scale,20+(z-20)*scale]);}
@@ -66,10 +66,14 @@ function batting(o){
  const from=delivery(d,.82,pitch);
  if(missed||err>window||Math.abs(ball[0])>reachLimit||from[1]>heightLimit){
    const wicketPoint=delivery(d,.82*(20.25/(20.25-.72)),pitch);
-   const w=Math.abs(wicketPoint[0])<.245&&wicketPoint[1]<.82;
+   let w=Math.abs(wicketPoint[0])<.245&&wicketPoint[1]<.82;
+   const pitched=delivery(d,.82*(20.25-(d.land??6.9))/(20.25-.72),pitch);
+   const padHit=w&&feet==='front'&&from[1]<.78&&Math.abs(from[0])>.115&&Math.abs(from[0])<.32&&pitched[0]<.36;
+   const stumped=!w&&d.kind==='Spin'&&feet==='front'&&Math.abs(from[0])>.78&&Math.abs(from[0])<1.20&&random()<.10;
+   const dismissal=padHit?'LBW':stumped?'STUMPED':w?'BOWLED':'BEATEN';w=w||stumped;
    const tail=[];for(let i=0;i<=30;i++)tail.push(delivery(d,.82+i*.008,pitch));
-   if(w){const hit=tail.findIndex(v=>v[2]<=0);if(hit>=0)tail.splice(hit+1);}
-   return {runs:0,w,grade:w?'BOWLED':'BEATEN',contact:0,trace:{points:tail,duration:.5,dist:0,end:tail.at(-1),boundary:false},missed:true};
+   if(w&&!stumped){const hit=tail.findIndex(v=>v[2]<=0);if(hit>=0)tail.splice(hit+1);}
+   return {runs:0,w,grade:dismissal,contact:0,trace:{points:tail,duration:.5,dist:0,end:tail.at(-1),boundary:false},missed:true};
  }
  let edge=contact<.47&&style!=='defence'&&random()<.48;
  let speed=(style==='loft'?30:style==='drive'?27:10)*(.35+.65*contact)*power*(1+rating*.22);
