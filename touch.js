@@ -13,6 +13,16 @@ function gesture(dx,dy,elapsed=120){
  const style=dy< -Math.abs(dx)*.48?'loft':dy>Math.abs(dx)*.60?'defence':'drive';
  return {aim,style,power:style==='defence'?.85:clamp(.86+distance/360+Math.max(0,200-elapsed)/2200,.85,1.22),foot:style==='loft'?'auto':Math.abs(dx)>Math.abs(dy)*1.8?'back':'auto'};
 }
+// Absolute thumb position, with a configurable dead zone and sensitivity.
+// Horizontal motion steers the shot; vertical motion selects footwork.
+function joystick(dx,dy,radius=46,sensitivity=1){
+ const r=Math.max(1,radius),gain=clamp(Number(sensitivity)||1,.6,1.6);
+ let x=clamp(dx/r,-1,1),y=clamp(dy/r,-1,1),d=Math.hypot(x,y);
+ if(d>1){x/=d;y/=d}
+ const scaled=Math.abs(x)<.12?0:Math.sign(x)*clamp((Math.abs(x)-.12)/.88*gain,0,1);
+ const aim=Math.round(scaled*10)*.15;
+ return {x,y,aim:Math.round(aim*100)/100,foot:y<-.48?'front':y>.48?'back':'auto'};
+}
 function placement(line,length,type,pace,accuracy,random=Math.random){
  let l=lengths[length]||lengths.good,ln=lines[line]||lines.middle;
  const spin=type==='spin',swing=type==='swing',speeds=spin?[78,88,96]:swing?[114,132,139]:[119,136,147];
@@ -23,5 +33,5 @@ function placement(line,length,type,pace,accuracy,random=Math.random){
 }
 function windowForRun(safeRuns,traceDuration){return {safe:clamp(safeRuns,1,3),deadline:Math.max(1550,Math.min(4900,traceDuration*1100+900)),crossing:760};}
 function runOutcome(completed,safe,dived,random=Math.random){if(completed<=safe)return {runs:completed,w:false};return random()<(dived?.22:.68)?{runs:completed-1,w:true}:{runs:completed,w:false}}
-g.CricketTouch={gesture,placement,windowForRun,runOutcome,directions,lengths,lines};
+g.CricketTouch={gesture,joystick,placement,windowForRun,runOutcome,directions,lengths,lines};
 })(globalThis);
