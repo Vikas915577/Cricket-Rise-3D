@@ -23,6 +23,9 @@ function joystick(dx,dy,radius=46,sensitivity=1){
  const aim=Math.round(scaled*10)*.15;
  return {x,y,aim:Math.round(aim*100)/100,foot:y<-.48?'front':y>.48?'back':'auto'};
 }
+// Client coordinates in the real landscape plane, including a rotated portrait viewport.
+function localPoint(rect,x,y,sideways=false){return sideways?{x:y-rect.top,y:rect.right-x,w:rect.height,h:rect.width}:{x:x-rect.left,y:y-rect.top,w:rect.width,h:rect.height}}
+function localDelta(dx,dy,sideways=false){return sideways?{x:dy,y:-dx}:{x:dx,y:dy}}
 function placement(line,length,type,pace,accuracy,random=Math.random){
  let l=lengths[length]||lengths.good,ln=lines[line]||lines.middle;
  const spin=type==='spin',swing=type==='swing',speeds=spin?[78,88,96]:swing?[114,132,139]:[119,136,147];
@@ -45,5 +48,5 @@ function precisePlacement(target,type,pace,accuracy,variation,stamina=100,random
 }
 function windowForRun(safeRuns,traceDuration){return {safe:clamp(safeRuns,1,3),deadline:Math.max(1550,Math.min(4900,traceDuration*1100+900)),crossing:760};}
 function runOutcome(completed,safe,dived,random=Math.random){if(completed<=safe)return {runs:completed,w:false};return random()<(dived?.22:.68)?{runs:completed-1,w:true}:{runs:completed,w:false}}
-g.CricketTouch={gesture,joystick,placement,precisePlacement,windowForRun,runOutcome,directions,lengths,lines};
+g.CricketTouch={gesture,joystick,localPoint,localDelta,placement,precisePlacement,windowForRun,runOutcome,directions,lengths,lines};
 })(globalThis);
