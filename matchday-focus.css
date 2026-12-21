@@ -1,0 +1,111 @@
+/* Phase 2: focus the match on play, not configuration. */
+#playView .match-topline{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;min-height:46px;background:#101c2b}
+#playView .match-topline>span{padding:3px 8px;font-size:12px}
+#playView .match-topline .match-toolbar{display:flex;align-items:center;gap:6px}
+#playView .match-more{position:relative}
+#playView .match-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 11px;border-radius:7px;background:#1b3044;border:1px solid #3b5369;color:#eef3fa;font-size:13px;font-weight:750}
+#playView .match-more summary::-webkit-details-marker{display:none}
+#playView .match-more summary span{font-size:21px;line-height:1}
+#playView .match-more-panel{position:absolute;right:0;top:calc(100% + 5px);z-index:30;display:grid;gap:4px;width:184px;padding:7px;background:#0e1c2cf9;border:1px solid #577085;border-radius:10px;box-shadow:0 8px 28px #0009}
+#playView .match-more-panel button{width:100%;text-align:left;padding:7px 12px;min-height:42px}
+#playView .match-more-panel button[hidden]{display:none!important}
+#playView .focus-control-settings{display:grid;gap:8px;margin:10px 0}
+#playView .focus-control-settings .bat-tune{position:static;transform:none;width:auto;max-width:none;background:#15283a;padding:8px;border:1px solid #52677a;border-radius:8px;text-align:left}
+#playView .focus-control-settings .bat-tune summary{cursor:pointer;padding:7px;min-height:35px;color:#eaf1fa}
+#playView .focus-control-settings .bat-tune-body{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#playView .focus-control-settings .touch-settings button{width:100%;min-height:44px}
+#playView .focus-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#playView.simple-controls #swipePad,#playView.simple-controls .delivery-info,#playView.simple-controls .skill-line,#playView.simple-controls .tactical-hud,#playView.simple-controls #batSkillControls,#playView.simple-controls #controlHelp,#playView.simple-controls .legacy-aim,#playView.simple-controls .controls>.actions{display:none!important}
+#playView.simple-controls .stadium-label{display:none}
+#playView.simple-controls .bat-left,#playView.simple-controls .bat-right{background:transparent;border:0;box-shadow:none}
+#playView.simple-controls .bat-right .thumb-caption{display:none}
+#playView.simple-controls .swing-zone{justify-content:center}
+#playView.simple-controls .shot-select{gap:4px}
+#playView.simple-controls .shot-select button{min-height:44px!important;font-size:12px!important;padding:4px!important}
+#playView.simple-controls .swing-button{width:86px;height:86px;max-width:100%;touch-action:none}
+#playView.simple-controls .bowl-options .bowl-preview:not(#activeBowler),#playView.simple-controls .stamina-row{display:none!important}
+#playView.simple-controls .bowl-options .bowl-type-select button{min-height:44px;font-size:12px}
+#playView.simple-controls .controls{gap:5px!important}
+#playView.simple-controls .broadcast{padding:5px 12px;min-height:0}
+#playView.simple-controls .broadcast #commentary{display:none}
+#playView.simple-controls .timingtitle{font-size:12px;gap:6px}
+#playView.simple-controls .bat-thumb{align-items:end}
+#playView.simple-controls .thumb-caption{font-size:11px}
+#playView.simple-controls .run-deck,#playView.simple-controls .field-deck{margin:0 auto}
+#playView.simple-controls .run-deck p,#playView.simple-controls .field-deck p{display:none}
+#playView.simple-controls .run-actions button,#playView.simple-controls #throwOptions button{min-height:44px!important}
+#playView.compact-match .match-topline{min-height:35px;padding:2px 10px}
+#playView.compact-match .match-more summary,#playView.compact-match .match-topline button{min-height:32px!important;padding:3px 10px!important;font-size:12px!important}
+#playView.compact-match .match-more-panel button{min-height:42px!important}
+#playView.compact-match .match-compact-strip{min-height:20px;padding:2px 12px}
+#playView.compact-match .score{min-height:38px!important}
+#playView.compact-match .score>div{padding:2px 8px!important}
+#playView.compact-match .score strong{font-size:20px!important}
+#playView.compact-match .score small{font-size:10px!important}
+#playView.compact-match.simple-controls .controls{padding:0 max(14px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-bottom))!important;background:linear-gradient(0deg,#071321ba,transparent 80%);gap:2px!important}
+#playView.compact-match.simple-controls .bat-thumb{grid-template-columns:1fr 1fr}
+#playView.compact-match.simple-controls .bat-left{width:106px;padding:3px}
+#playView.compact-match.simple-controls .aim-stick{width:82px}
+#playView.compact-match.simple-controls .bat-right{width:clamp(168px,28vw,220px);padding:3px}
+#playView.sideways-match.simple-controls .bat-right{width:clamp(168px,28dvh,220px)}
+#playView.compact-match.simple-controls .shot-select button{min-height:36px!important;font-size:11px!important;background:#142637df}
+#playView.compact-match.simple-controls .swing-button{width:76px;height:76px}
+#playView.compact-match.simple-controls #batTouch[data-size=compact] .swing-button{width:62px;height:62px}
+#playView.compact-match.simple-controls .timingtitle,#playView.compact-match.simple-controls .meter{width:min(34%,240px);grid-column:1/-1}
+#playView.compact-match.simple-controls .timingtitle{font-size:10px;margin:0!important}
+#playView.compact-match.simple-controls .meter{height:8px!important}
+#playView.compact-match.simple-controls #bowlTouch{grid-template-columns:122px minmax(158px,190px);gap:4px}
+#playView.compact-match.simple-controls #bowlTouch .touch-panel{background:#0c1e2dcb;border:0;padding:5px}
+#playView.compact-match.simple-controls .precision-pitch{height:79px!important;width:90px}
+#playView.compact-match.simple-controls .bowl-options .bowl-type-select button{min-height:34px!important;font-size:11px}
+#playView.compact-match.simple-controls .release-button{min-height:48px!important}
+#playView.compact-match.simple-controls .field-deck,#playView.compact-match.simple-controls .run-deck{width:min(330px,80%);background:#102335ef;border:1px solid #637e93;border-radius:10px;padding:7px}
+#playView.compact-match.simple-controls .stage .toast{top:5px;bottom:auto;max-width:70%;font-size:12px}
+#playView.compact-match .stage .overlay{z-index:12}
+#playView.compact-match .controls:has(#runDeck:not([hidden])) .timingtitle,#playView.compact-match .controls:has(#runDeck:not([hidden])) .meter{display:none}
+#playView.simple-controls .game:has(.overlay:not([hidden])) .controls{visibility:hidden}
+@media(max-width:600px) and (orientation:portrait){#playView:not(.sideways-match) .match-topline{padding:3px 7px}#playView:not(.sideways-match) .match-more summary{font-size:12px}#playView:not(.sideways-match).simple-controls .bat-thumb{grid-template-columns:minmax(90px,1fr) minmax(150px,1.7fr)}#playView:not(.sideways-match).simple-controls .aim-stick{width:88px}#playView:not(.sideways-match).simple-controls .shot-select button{font-size:11px!important}}
+/* Phase 3: fixture-first career with details on demand. */
+#careerView .cr-lobby-header{margin-bottom:12px}
+#careerView .cr-career-tabs{margin-bottom:13px}
+#careerView [data-cpanel=overview]:not([hidden]){display:flex;flex-direction:column;gap:12px}
+#careerView .cr-career-grid{order:0;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:12px;margin:0}
+#careerView .cr-matchcard{order:-1;min-height:196px;padding:18px}
+#careerView .cr-matchcard h3{font-size:clamp(22px,3vw,32px);line-height:1.1}
+#careerView .cr-player-board{min-height:196px;grid-template-columns:minmax(90px,.75fr) minmax(0,1fr)}
+#careerView .cr-player-visual .career-portrait.portrait{min-height:188px}
+#careerView .cr-condition{order:1;margin:0;gap:8px}
+#careerView .cr-condition article{padding:12px}
+#careerView .cr-inbox{order:2}
+#careerView .career-extra{order:3;border:1px solid #344e67;border-radius:10px;background:#142538;padding:0 12px}
+#careerView .career-extra summary{cursor:pointer;min-height:46px;display:list-item;padding:12px 0;color:#e4ebf4;font-weight:750;font-size:14px}
+#careerView .career-extra .club-command{margin:0 0 12px}
+#careerView .career-record{order:4}
+#careerView .career-record .career-stats{padding-bottom:12px}
+#careerView .career-actions[hidden]{display:none!important}
+#careerView .cr-matchcard .cr-cta{min-height:48px;font-size:16px}
+@media(max-width:760px) and (orientation:portrait){#careerView .cr-career-grid{grid-template-columns:1fr}#careerView .cr-player-board{min-height:144px;grid-template-columns:115px 1fr}#careerView .cr-player-visual .career-portrait.portrait{min-height:144px}#careerView .cr-matchcard{min-height:0;padding:16px}#careerView .cr-condition{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#careerView .cr-condition article{padding:8px}#careerView .cr-condition small{font-size:11px}#careerView .cr-condition .cr-data-head{flex-wrap:wrap}#careerView .cr-career-tabs{position:static}#careerView .career-record .career-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:520px){#careerView .cr-career-grid{grid-template-columns:1.15fr 1fr}#careerView .cr-player-board,#careerView .cr-matchcard{min-height:172px}#careerView .cr-player-visual .career-portrait.portrait{min-height:170px}#careerView .cr-matchcard{padding:12px}}
+#careerView #universeCareerPanel{order:5}
+#playView .focus-control-settings .bat-tune:not([open]) .bat-tune-body{display:none}
+#playView.wide-match.simple-controls:not(.compact-match) .controls{position:absolute;bottom:0;left:0;right:0;z-index:5;pointer-events:none;border:0;background:linear-gradient(0deg,#07121dc9,transparent);padding:0 24px 15px!important;display:grid;grid-template-columns:1fr 1fr}
+#playView.wide-match.simple-controls .controls button,#playView.wide-match.simple-controls .aim-stick,#playView.wide-match.simple-controls .precision-pitch,#playView.wide-match.simple-controls .field-radar{pointer-events:auto}
+#playView.wide-match.simple-controls:not(.compact-match) .bat-left{width:135px;justify-self:start}
+#playView.wide-match.simple-controls:not(.compact-match) .bat-right{width:260px;justify-self:end}
+#playView.wide-match.simple-controls:not(.compact-match) #batTouch[data-hand=left] .bat-left{justify-self:end}
+#playView.wide-match.simple-controls:not(.compact-match) #batTouch[data-hand=left] .bat-right{justify-self:start}
+#playView.wide-match.simple-controls:not(.compact-match) .shot-select button{background:#172c40de}
+#playView.wide-match.simple-controls:not(.compact-match) .timingtitle,#playView.wide-match.simple-controls:not(.compact-match) .meter{grid-column:1/-1;width:min(35%,360px);justify-self:center}
+#playView.wide-match.simple-controls:not(.compact-match) .broadcast{display:none!important}
+#playView.wide-match.simple-controls:not(.compact-match) .match-compact-strip{display:flex;justify-content:space-between;align-items:center;background:#0e1d2b;padding:4px 12px;min-height:24px}
+#playView.wide-match.simple-controls:not(.compact-match) #bowlTouch{grid-template-columns:150px 235px;justify-content:space-between;align-items:end}
+#playView.wide-match.simple-controls:not(.compact-match) #bowlTouch .touch-panel{background:#122437d9;border:0}
+#playView.wide-match.simple-controls:not(.compact-match) .run-deck,#playView.wide-match.simple-controls:not(.compact-match) .field-deck{width:min(380px,85%);pointer-events:auto;background:#142638eb}
+#playView.wide-match.simple-controls:not(.compact-match) .stage .overlay{z-index:12}
+#playView.wide-match.simple-controls:not(.compact-match) .stage .pause-shade{z-index:13}
+#playView.wide-match.simple-controls:not(.compact-match) .score{min-height:42px!important}
+#playView.wide-match.simple-controls:not(.compact-match) .score>div{padding:4px 12px!important}
+#playView.wide-match.simple-controls:not(.compact-match) .score strong{font-size:22px!important}
+#playView.wide-match.simple-controls:not(.compact-match) .team-score{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+#playView.wide-match.simple-controls:not(.compact-match) .team-score #score{grid-row:1/3;grid-column:2;margin:0}
+#playView.wide-match.simple-controls:not(.compact-match) .team-score #teamName,#playView.wide-match.simple-controls:not(.compact-match) .team-score #opponentName{grid-column:1}
