@@ -16,8 +16,24 @@ const clips={
  'loft-straight':{name:'Lofted straight',start:[.28,.36,.08],hit:[.37,.17,.32],end:[.02,.67,.21],blade:[-1.15,.03,.18],finish:[-2.88,.08,.19],turn:.55,lean:-.13,stride:.23,back:0},
  'loft-on':{name:'Lofted on drive',start:[.27,.33,.09],hit:[.36,.17,.31],end:[-.08,.59,-.13],blade:[-1.05,-.32,-.75],finish:[-2.7,-.30,-.65],turn:-.97,lean:-.14,stride:.22,back:0},
  'hook':{name:'Hook shot',start:[.25,.39,.10],hit:[.35,.42,.31],end:[-.2,.55,-.15],blade:[-.74,-.45,-1.65],finish:[-2.4,-.3,-1.6],turn:-1.15,lean:-.15,stride:.06,back:1},
+ 'late-cut':{name:'Late cut',start:[.23,.36,.08],hit:[.35,.31,.32],end:[.02,.32,.12],blade:[-.28,.02,1.54],finish:[-.86,.24,2.2],turn:.65,lean:-.13,stride:.03,back:1},
+ 'leg-glance':{name:'Leg glance',start:[.25,.27,.13],hit:[.34,.22,.28],end:[.11,.36,-.09],blade:[-.34,-.42,-.65],finish:[-1.4,-.40,-1.37],turn:-.61,lean:.20,stride:.13,back:0},
+ 'flick':{name:'Wrist flick',start:[.27,.33,.13],hit:[.33,.16,.28],end:[-.08,.48,-.12],blade:[-.65,-.48,-.91],finish:[-2.1,-.48,-1.37],turn:-.68,lean:.1,stride:.11,back:0},
+ 'off-drive':{name:'Off drive',start:[.26,.33,.13],hit:[.40,.11,.32],end:[-.02,.55,.35],blade:[-.68,.21,.43],finish:[-2.43,.02,-.03],turn:.58,lean:.19,stride:.27,back:0},
+ 'slog-sweep':{name:'Slog sweep',start:[.23,.36,.12],hit:[.38,.02,.30],end:[-.14,.54,-.10],blade:[-.55,-.23,-1.47],finish:[-2.48,-.28,-1.93],turn:-1.16,lean:.38,stride:.30,back:0,low:1},
+ 'upper-cut':{name:'Upper cut',start:[.24,.42,.10],hit:[.36,.48,.28],end:[-.16,.63,.26],blade:[-.58,.27,1.46],finish:[-2.3,.28,1.72],turn:.8,lean:-.22,stride:.04,back:1},
 };
-function choose(style,dir,delivery){if(style==='defence')return delivery==='Short ball'?'back-defence':dir===0?'forward-defence':'soft-hands';if(style==='drive'){if(delivery==='Short ball')return dir<0?'square-cut':dir>0?'pull':'back-punch';if((delivery==='Spin'||delivery==='Full delivery')&&dir>0)return 'sweep';return dir<0?'cover-drive':dir>0?'on-drive':'straight-drive';}if(delivery==='Short ball'&&dir>0)return 'hook';return dir<0?'loft-cover':dir>0?'loft-on':'loft-straight';}
+function choose(style,dir,delivery){
+ if(style==='defence')return delivery==='Short ball'?'back-defence':dir===0?'forward-defence':dir>.86?'leg-glance':'soft-hands';
+ if(style==='drive'){
+  if(delivery==='Short ball')return dir<-.9?'late-cut':dir<0?'square-cut':dir>0?'pull':'back-punch';
+  if((delivery==='Spin'||delivery==='Full delivery')&&dir>0)return dir>1.05?'flick':'sweep';
+  return dir<-.95?'off-drive':dir<0?'cover-drive':dir>1.05?'flick':dir>0?'on-drive':'straight-drive';
+ }
+ if(delivery==='Short ball')return dir>0?'hook':dir<0?'upper-cut':'loft-straight';
+ if(delivery==='Spin'&&dir>.5)return 'slog-sweep';
+ return dir<0?'loft-cover':dir>0?'loft-on':'loft-straight';
+}
 const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},lerp=(a,b,t)=>a+(b-a)*t,mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 function sample(id,t,ready=0){const c=clips[id]||clips['straight-drive'];t=clamp(t);const k=t<.34?ease(t/.34):ease((t-.34)/.48),settle=ease((t-.82)/.18),guard=[.25,.10,.23],guardBat=[-.31,.03,.10],pre=ease(ready);let grip=t===0?mix(guard,c.start,pre):t<=.34?mix(c.start,c.hit,k):mix(c.hit,c.end,k);let blade=t===0?mix(guardBat,[-.90,.07,.14],pre):t<=.34?mix([-.90,.07,.14],c.blade,k):mix(c.blade,c.finish,k);if(t>.82){grip=mix(grip,guard,settle);blade=mix(blade,guardBat,settle)}let power=t===0?0:Math.sin(Math.PI*Math.min(1,t)),step=(t===0?pre*.15:ease(t/.34)*(1-settle));return {grip,blade,twist:c.turn*power,lean:c.lean*power,step:c.stride*step,back:c.back,drop:(c.low?.25:.06)*power,power};}
 function athlete(id=0){

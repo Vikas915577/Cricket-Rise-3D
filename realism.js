@@ -9,14 +9,34 @@ const light=new T.HemisphereLight('#c9e1fa','#5e6950',1.55);scene.add(light);con
 const fill=new T.DirectionalLight('#cbe8ff',.55);fill.position.set(17,12,26);scene.add(fill);
 const mat=(c,rough=.85,metal=0)=>new T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
 const cloth=mat('#174b63'),other=mat('#8c2529'),skin=mat('#b87a55'),shoe=mat('#e2e4e2'),dark=mat('#111f2b'),white=mat('#eee8d4'),wood=mat('#c7a273'),steel=mat('#647e89',.38,.45),pad=mat('#e1e4de'),grass=mat('#427d43'),pitch=mat('#c1a87d');
-function tex(kind){let c=document.createElement('canvas');c.width=c.height=256;let x=c.getContext('2d'),im=x.createImageData(256,256);let seed=42;for(let i=0;i<65536;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let n=(seed/4294967296-.5)*30,row=i>>8,col=i&255,band=kind==='grass'?((row>>6)%2?6:-5)+Math.sin(col*1.7)*3:Math.sin(row*.31)*2+Math.sin(col*.11+row*.03)*4;let base=kind==='grass'?[48,94,40]:[171,147,110];for(let j=0;j<3;j++)im.data[i*4+j]=Math.max(0,Math.min(255,base[j]+n+band));im.data[i*4+3]=255;}x.putImageData(im,0,0);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(kind==='grass'?34:1,kind==='grass'?34:8);t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;}
-grass.map=tex('grass');grass.bumpMap=grass.map;grass.bumpScale=.018;grass.color.set('#ffffff');pitch.map=tex('pitch');pitch.bumpMap=pitch.map;pitch.bumpScale=.024;pitch.color.set('#ffffff');
+function tex(kind){
+ let c=document.createElement('canvas');const n=512;c.width=c.height=n;let ctx=c.getContext('2d'),im=ctx.createImageData(n,n),seed=12872,grass=kind==='grass';
+ for(let i=0;i<n*n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  let y=i>>9,x=i&511,r=seed/4294967296-.5;
+  let m=Math.sin(x*.043+y*.021)*3.2+Math.cos(y*.087-x*.039)*2.3;
+  let grain=grass?r*27+Math.sin(x*2.42+y*.84)*4.4+m:r*21+m+Math.sin(y*.37+x*.065)*3;
+  let base=grass?[71,114,50]:[187,159,114];
+  for(let j=0;j<3;j++)im.data[i*4+j]=Math.max(0,Math.min(255,base[j]+grain));im.data[i*4+3]=255;
+ }
+ ctx.putImageData(im,0,0);
+ if(!grass){
+  ctx.strokeStyle='rgba(85,64,40,.21)';ctx.lineWidth=.7;
+  for(let i=0;i<44;i++){let x=(i*71)%512,y=(i*139)%512;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3*Math.sin(i),y+11+i%17);ctx.stroke();}
+ }
+ let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(grass?45:1,grass?45:8);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+grass.map=tex('grass');grass.bumpMap=grass.map;grass.bumpScale=.009;grass.color.set('#ffffff');pitch.map=tex('pitch');pitch.bumpMap=pitch.map;pitch.bumpScale=.015;pitch.color.set('#ffffff');
 const sphere=new T.SphereGeometry(1,12,8),box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,12),caps=new T.CapsuleGeometry(1,1,5,12);
 function mesh(parent,geo,m,p,s,cast=false){let q=new T.Mesh(geo,m);q.position.set(...p);q.scale.set(...s);q.castShadow=cast;q.receiveShadow=true;parent.add(q);return q}
 function group(parent,p=[0,0,0]){let g=new T.Group();g.position.set(...p);parent.add(g);return g}
 function grounded(w,h,z,m,x=0,y=0){return mesh(scene,box,m,[x,y,z],[w,.06,h])}
-grounded(140,140,20,grass,0,-.04);grounded(3.1,22.1,10,pitch,0,.01);
-function stripe(x,z,w,h){grounded(w,h,z,white,x,.044)}
+grounded(140,140,20,grass,0,-.04);
+ const mowed=grass.clone();mowed.color.set('#dce9d1');const mowing=new T.InstancedMesh(box,mowed,14),mm=new T.Matrix4();
+ for(let i=0;i<14;i++){mm.makeScale(5,.002,140);mm.setPosition(-67.5+i*10,-.008,20);mowing.setMatrixAt(i,mm);}mowing.receiveShadow=true;scene.add(mowing);
+ grounded(3.1,22.1,10,pitch,0,.01);
+const wornCanvas=document.createElement('canvas');wornCanvas.width=256;wornCanvas.height=512;const wc=wornCanvas.getContext('2d'),wear=wc.createRadialGradient(128,256,4,128,256,128);wear.addColorStop(0,'rgba(110,77,47,.28)');wear.addColorStop(.6,'rgba(118,92,54,.13)');wear.addColorStop(1,'rgba(118,92,54,0)');wc.fillStyle=wear;wc.fillRect(0,0,256,512);const wornTex=new T.CanvasTexture(wornCanvas);const worn=new T.MeshBasicMaterial({map:wornTex,transparent:true,depthWrite:false});
+ for(let z of [1,19]){let m=new T.Mesh(new T.PlaneGeometry(2.85,4),worn);m.rotation.x=-Math.PI/2;m.position.set(0,.041,z);scene.add(m)}
+ function stripe(x,z,w,h){grounded(w,h,z,white,x,.044)}
 for(let z of [1.22,18.78])stripe(0,z,4.0,.055);for(let x of [-1.35,1.35]){stripe(x,.8,.055,3);stripe(x,19.2,.055,3)}
 let boundary=new T.Mesh(new T.TorusGeometry(43,.10,6,128),white);boundary.rotation.x=Math.PI/2;boundary.position.set(0,.05,20);boundary.scale.y=.92;scene.add(boundary);
 const arena=group(scene),local=group(scene),concrete=mat('#6c7d83'),seat=mat('#213849'),rim=mat('#3c515d'),ad=mat('#153042'),gold=mat('#c6a968');
@@ -80,8 +100,9 @@ function rig(isBatter=false,team='blue',role='field'){
  let collar=mesh(body,new T.TorusGeometry(.11,.014,6,24),trim,[0,.479,0],[1,1,1]);collar.rotation.x=Math.PI/2;
  const badge=mesh(body,new T.PlaneGeometry(.285,.228),new T.MeshBasicMaterial({transparent:true,depthWrite:false}),[0,.166,-.173],[1,1,1]);badge.rotation.y=Math.PI;
  const print=document.createElement('canvas');print.width=256;print.height=192;let ink=print.getContext('2d');badge.material.map=new T.CanvasTexture(print);badge.material.map.colorSpace=T.SRGBColorSpace;
- let stamp='';
+ let stamp='',personData={id:0};
  function identity(person){
+ personData=person||personData;person=personData;
  const key=[person.id,person.name,person.number].join('|');if(key===stamp)return;stamp=key;
  const a=window.CricketMotion.athlete(person.id);
  root.scale.set(a.width,a.height,a.width);skin.color.set(a.skin);crown.scale.y=.041+.015*a.hair;beard.visible=a.beard;
@@ -97,16 +118,16 @@ function rig(isBatter=false,team='blue',role='field'){
  mesh(foot,shoeGeo,shoe,[0,-.004,0],[1,1,1],true);mesh(foot,box,rubber,[0,-.048,.06],[.169,.017,.25]);for(let k=0;k<3;k++)mesh(foot,box,white,[0,.034,.04+k*.026],[.076,.005,.007]);legs.push({hip,knee,foot});}
  let bat=null;if(isBatter){bat=group(body,[.25,.10,.23]);mesh(bat,cyl,rubber,[0,-.03,0],[.021,.30,.021],true);mesh(bat,bladeGeo,wood,[0,0,0],[1,1,1],true);mesh(bat,box,gold,[0,-.31,.036],[.078,.14,.004]);}
  const fine=[];root.traverse(obj=>{if(obj.isMesh&&!obj.isSkinnedMesh&&obj!==core&&obj!==badge&&((obj.geometry===box&&obj.scale.y<.05)||obj.parent===head&&obj.scale.x<.06))fine.push(obj)});
- return {identity,fine,root,body,arms,legs,trousers,shirt,bat,head,detail:isBatter};
+ return {identity,fine,root,body,arms,legs,trousers,shirt,trim,bat,head,role,detail:isBatter,get person(){return personData}};
 }
 const padGeom=sculpt([[-.23,.04,.026],[-.19,.081,.059],[-.08,.096,.066],[.09,.099,.067],[.19,.077,.051],[.23,.04,.02]],16);
 const batter=rig(true,'blue'),partner=rig(true,'blue'),bowler=rig(false,'red','bowler'),keeper=rig(false,'red','keeper'),ump=rig(false,'blue','umpire'),fields=Array.from({length:8},()=>rig(false,'red'));
 const ball=mesh(scene,new T.SphereGeometry(1,20,12),mat('#eee9d2',.48),[0,1,10],[.085,.085,.085],true);
  const seam=new T.Mesh(new T.TorusGeometry(.97,.035,5,24),seamMat);ball.add(seam);seam.rotation.x=Math.PI/2;
  const boardMat=mat('#102631'), boardFrame=mat('#b19a71');
- for(let i=0;i<16;i++){let a=i*Math.PI/8,x=Math.cos(a)*45.9,z=20+Math.sin(a)*42.2;let g=group(arena,[x,.55,z]);g.rotation.y=-a-Math.PI/2;let halo=new T.Sprite(glowMaterial);halo.scale.set(10,7,1);halo.position.z=.33;g.add(halo);mesh(g,box,boardMat,[0,0,0],[5.5,.78,.13]);mesh(g,box,boardFrame,[0,.42,0],[5.5,.05,.145]);}
+ for(let i=0;i<16;i++){let a=i*Math.PI/8,x=Math.cos(a)*45.9,z=20+Math.sin(a)*42.2;let g=group(arena,[x,.55,z]);g.rotation.y=-a-Math.PI/2;mesh(g,box,boardMat,[0,0,0],[5.5,.78,.13]);mesh(g,box,boardFrame,[0,.42,0],[5.5,.05,.145]);}
  // Lightweight roof canopy segments and aisle structure.
- for(let i=0;i<32;i++){let a=i*Math.PI/16,x=Math.cos(a)*56,z=20+Math.sin(a)*51.5;let g=group(arena,[x,9.3,z]);g.rotation.y=-a-Math.PI/2;let halo=new T.Sprite(glowMaterial);halo.scale.set(10,7,1);halo.position.z=.33;g.add(halo);mesh(g,box,rim,[0,0,0],[10.3,.12,4.2]);if(i%2===0)mesh(g,box,concrete,[0,-2.8,-1.5],[.24,5.6,.24]);}
+ for(let i=0;i<32;i++){let a=i*Math.PI/16,x=Math.cos(a)*56,z=20+Math.sin(a)*51.5;let g=group(arena,[x,9.3,z]);g.rotation.y=-a-Math.PI/2;mesh(g,box,rim,[0,0,0],[10.3,.12,4.2]);if(i%2===0)mesh(g,box,concrete,[0,-2.8,-1.5],[.24,5.6,.24]);}
  // Batch repeated static roof beams and boards, preserving their local transforms.
  const batches=new Map();
  for(const parent of [...arena.children])if(parent.isGroup){
@@ -145,18 +166,24 @@ function pose(r,kind,t,dir=1){
  if(kind==='bowl'){
  let spin=activeDelivery==='Spin',release=Math.min(1,t/.78);r.arms[1].shoulder.rotation.x=spin?-.7-2.5*release:-(Math.PI*2*release);r.arms[1].elbow.rotation.x=spin?-.28:-.06;r.arms[0].shoulder.rotation.x=-1.35*Math.sin(t*Math.PI);r.body.rotation.z=.20*Math.sin(t*Math.PI);r.body.rotation.y=-.55*Math.sin(t*Math.PI);r.body.position.y+=.10*Math.sin(Math.PI*Math.min(1,t/.45));r.legs[0].hip.rotation.x=-.62*Math.sin(t*Math.PI);r.legs[0].knee.rotation.x=.25;
  }
+ if(kind==='stand'){let sway=Math.sin(performance.now()*.0015+r.root.position.x*.13)*.018;r.body.rotation.z=sway;r.head.rotation.y=Math.sin(performance.now()*.00065+r.root.position.z)*.06;for(let i=0;i<2;i++){r.legs[i].hip.rotation.z=(i?1:-1)*.055;r.arms[i].elbow.rotation.x=-.16}}
+ if(kind==='bowl'&&t>.55){let follow=Math.sin(Math.PI*Math.min(1,(t-.55)/.45));r.body.rotation.x+=.30*follow;r.legs[1].hip.rotation.x+=.62*follow;r.legs[1].knee.rotation.x+=.54*follow;}
  if(kind==='celebrate'){let k=Math.sin(t*Math.PI);for(let a of r.arms){a.shoulder.rotation.x=-2.55*k;a.elbow.rotation.x=-.35;}r.body.position.y+=.06*k;}
 }
 function place(r,x,z,rot,kind,t){r.root.position.set(x,.075,z);
  let near=(x-camera.position.x)**2+(z-camera.position.z)**2<(preset==='low'?144:400);
  if(r.near!==near){r.near=near;for(const detail of r.fine)detail.visible=near;}
- r.root.rotation.set(0,rot,0);pose(r,kind,t,renderDirection);}
+ r.root.rotation.set(0,rot,0);pose(r,kind,t,renderDirection);
+ r.action=kind;
+}
 let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high',goodWindows=0;
  function configure(q){preset=q;quality=q==='low'?1:q==='high'?1.8:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));renderer.shadowMap.enabled=q!=='low';crowd.count=q==='low'?1200:3000;sizeW=0;avg=16.7;lastFrame=0;count=0;goodWindows=0;}
  configure('auto');
-let pro=null,ready=false;
+let pro=null,ready=false,fieldFactory=null;
+const fieldActors=[keeper,bowler,...fields,ump];
+if(typeof DecompressionStream==='function')import('./athlete/field.js?v=real20').then(m=>m.createFieldFactory()).then(f=>{fieldFactory=f;canvas.dataset.field='ready'}).catch(e=>console.warn('Standard field model retained',e));
 if(typeof DecompressionStream==='function'){
- import('./athlete/striker.js').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
+ import('./athlete/striker.js?v=real20').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
 }
 const edge=new T.DirectionalLight(0xffb37a,1.35);edge.position.set(-4,3,4);scene.add(edge);
 const sky=new T.Mesh(new T.SphereGeometry(161,36,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{dark:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;uniform float dark;void main(){vec3 d=normalize(ray);float h=smoothstep(.015,.43,d.y);vec3 c=mix(vec3(1.18,.49,.214),vec3(.058,.115,.30),h);c+=vec3(2.,.86,.35)*pow(max(0.,dot(d,normalize(vec3(.3,.165,1.)))),38.);gl_FragColor=vec4(mix(c,mix(vec3(.045,.094,.21),vec3(.003,.008,.034),h),dark),1.);
@@ -189,14 +216,21 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  place(keeper,0,-1.55,0,'keeper',0);place(ump,1.97,21.4,Math.PI,'stand',0);
  const spots=window.CricketPhysics?.fieldSpots(f.fieldLayout)||[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
  fields.forEach((r,i)=>{let [x,z]=spots[i];let c=f.chase;if(['flight','fielding'].includes(f.state)&&c?.i===i){place(r,c.x,c.z,c.heading,c.action,c.t);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
+ if(fieldFactory){
+  const limit=preset==='low'||quality<1.04?1:2;
+  const nearest=fieldActors.map(r=>({r,d:r.root.position.distanceToSquared(camera.position)-(r.action==='dive'||r.action==='catch'?120:0)})).filter(o=>o.d<470).sort((a,b)=>a.d-b.d).slice(0,limit).map(o=>o.r);
+  for(let r of fieldActors){if(nearest.includes(r)){
+   try{if(!r.human)r.human=fieldFactory(r);r.human.update();}catch(e){r.human?.restore();fieldFactory=null;console.warn('Field model fallback',e);break}
+  }else r.human?.restore();}
+ }
  ball.visible=!!f.ball;if(f.ball){ball.position.set(...f.ball);ball.rotation.x=p*22;ball.rotation.z=p*7;}
- let positions=[[1.46,1.86,-3.93],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[.07,.60,8],[0,.8,14],[0,.9,6]];
+ let positions=[[1.45,1.92,-4.08],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[.07,.60,8],[0,.8,14],[0,.9,6]];
  let desired=cameraGoal.set(...positions[f.cam]),focus=focusGoal.set(...targets[f.cam]);if(f.cam===1&&f.ball&&['flight','fielding'].includes(f.state)){focus.set(f.ball[0]*.65,Math.max(.7,f.ball[1]*.6),f.ball[2]*.73+3);desired.set(f.ball[0]*.25+13,8.5+Math.min(7,Math.abs(f.ball[2])*.16),f.ball[2]*.37-12);}let a=first?1:1-Math.exp(-Math.min(65,Math.max(1,now-(render.last||now)))/107);render.last=now;camera.position.lerp(desired,a);look.lerp(focus,a);camera.lookAt(look);first=false;
  renderer.render(scene,camera);canvas.style.display='block';el.style.visibility='hidden';return true
 }
 function fallback(){canvas.style.display='none';el.style.visibility='visible'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;fallback();window.Cricket3DStatus='Software fallback';});canvas.addEventListener('webglcontextrestored',()=>{active=true;window.Cricket3DStatus='WebGL 3D'});
-window.Cricket3DEngine={render, fallback, configure, get stats(){return {striker:ready,fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
+window.Cricket3DEngine={render, fallback, configure, get stats(){return {striker:ready,shots:pro?.shotCount||0,fieldPlayers:fieldActors.filter(r=>r.human?.model.visible).length,fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
 window.Cricket3DStatus='WebGL 3D';
 }
 init();
