@@ -397,38 +397,105 @@ body:has(#playView[hidden]){background:radial-gradient(ellipse at 85% -15%,#1b31
 @media(orientation:landscape) and (max-height:600px){.wrap:has(#playView[hidden])>.game-nav{max-height:calc(100dvh - 55px - env(safe-area-inset-bottom));overflow:auto;scrollbar-width:thin;padding-bottom:5px}.wrap:has(#playView[hidden])>.game-nav .nav-btn{flex:none;min-height:44px}#shopView,#leagueView{padding:4px 0 16px!important}#shopView .hub-heading,#leagueView .hub-heading{padding:2px 0 9px}#shopView .hub-heading h2,#leagueView .hub-heading h2{font-size:27px}#shopView #kitEquipped{grid-template-columns:repeat(3,minmax(0,1fr))}#shopView .kit-equipped-slot{padding:8px;gap:5px}#shopView .kit-equipped-slot .kit-icon{width:28px;height:28px;font-size:17px}#shopView .kit-equipped-slot strong{font-size:13px}#shopView .kit-equipped-slot small,#shopView .kit-equipped-boost{font-size:11px}#shopView .kit-equipped{padding:10px;margin-bottom:8px}#shopView .kit-filterbar{margin:7px 0}#leagueView .cup-mission{grid-template-columns:minmax(0,1fr) auto;padding:13px;gap:10px}#leagueView .cup-mission strong#cupMissionTitle{font-size:23px}.cup-mission-prize{display:block;border-left:1px solid #49627a;border-top:0;padding:0 0 0 12px}.cup-mission-prize strong{margin-top:4px}#leagueView .cup-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#leagueView .cup-card,#shopView .item-card{padding:10px}#leagueView .cup-card .cup-icon,#shopView .kit-product{min-height:78px}#leagueView .cup-icon>span{font-size:37px}#leagueView .cup-unlock-text{flex-wrap:wrap}#shopView .equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-width:650px){#shopView .equipment-grid,#leagueView .cup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#shopView #kitEquipped{grid-template-columns:1fr}#leagueView .cup-mission{grid-template-columns:1fr}}
 @media(max-width:340px) and (orientation:portrait){#shopView .equipment-grid{grid-template-columns:1fr}}
+</style><style id="matchday-design-system">
+/* Original Matchday UI: all changes scoped to menu surfaces. */
+.wrap:has(#playView[hidden]){--md-ink:#07131e;--md-panel:#122635;--md-line:#2f495b;--md-muted:#b6c6d4;--md-accent:#f7d66e;background:radial-gradient(ellipse at 82% 0%,#1b3345 0%,#0b1825 55%,#08131e 100%)}
+.wrap:has(#playView[hidden])>.top{border-bottom:1px solid #304453}
+.wrap:has(#playView[hidden])>.game-nav .nav-btn{border-radius:8px;font-weight:750;min-height:47px}
+.wrap:has(#playView[hidden])>.game-nav .nav-btn.active{background:#1b3548;color:#f7d66e;border:1px solid #456377;box-shadow:inset 3px 0 #f7d66e}
+.wrap:has(#playView[hidden]) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#homeView{--md-gold:#f7d66e;--md-panel:#142738;--md-line:#365266;gap:15px}
+#homeView .arena-topline h2{font-size:clamp(27px,4vw,47px);font-style:normal;line-height:1;letter-spacing:-.055em}
+#homeView .arena-welcome{font-size:13px;letter-spacing:.07em}
+#homeView .arena-profile-link{border-radius:7px;background:#142a3b}
+#homeView .launch-grid{grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:13px;align-items:stretch}
+#homeView .launch-match.rise-hero{min-height:0;max-height:none;display:flex;flex-direction:column;border:1px solid #496678;border-radius:12px;background-size:cover;background-position:center 34%;isolation:isolate;overflow:hidden}
+#homeView .launch-match.rise-hero:before{background:linear-gradient(0deg,#07131df5 0%,#091b2b99 33%,transparent 79%),linear-gradient(90deg,#06111dcf,transparent 80%);z-index:-1}
+#homeView .launch-hero-art{height:clamp(160px,26vw,270px);min-height:0;display:flex;align-items:flex-end;position:relative;padding:22px 25px;z-index:1}
+#homeView .launch-hero-art .arena-venue-label{top:12px;bottom:auto;right:13px;font-size:11px;background:#0b1b2bc9}
+#homeView .launch-tag{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--md-gold)}
+#homeView .launch-hero-art h3{font-size:clamp(34px,4.2vw,65px);letter-spacing:-.065em;line-height:.96;font-style:italic;text-transform:uppercase;margin:7px 0 0;color:#fff;text-shadow:0 4px 20px #06101f}
+#homeView .launch-hero-art p{color:#d9e6f2;margin:7px 0 0;font-size:14px}
+#homeView .launch-setup{width:100%;max-width:none;display:grid;align-items:stretch;padding:16px 20px 20px;background:linear-gradient(145deg,#183145ed,#0d1c29f9);backdrop-filter:blur(8px);border-top:1px solid #537286;gap:12px;justify-content:stretch}
+#homeView .launch-match-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#homeView .launch-match-head h3{font-size:20px;font-style:normal;text-transform:none;letter-spacing:-.02em;margin:0;text-shadow:none}
+#launchMatchSummary{font-size:13px;color:#bdcbd8;text-align:right}
+#homeView .launch-setup .arena-format{width:100%;max-width:none;margin:0;gap:10px}
+#homeView .launch-mode-picker{gap:6px;padding:0;background:transparent;border:0}
+#homeView .launch-mode-picker button{display:flex;flex-direction:column;justify-content:center;gap:4px;align-items:flex-start;padding:10px;border:1px solid #3d5a71;background:#102232;color:#e3ecf6;border-radius:7px;min-height:62px;white-space:normal;text-align:left}
+#homeView .launch-mode-picker button strong{font-size:15px;line-height:1.1}
+#homeView .launch-mode-picker button small{font-size:12px;font-weight:500;color:#aebdcb}
+#homeView .launch-mode-picker button[aria-pressed=true]{background:#d9e8ef;border-color:#f0f7fa;color:#142a39;box-shadow:inset 0 -3px var(--md-gold)}
+#homeView .launch-mode-picker button[aria-pressed=true] small{color:#344d5e}
+#homeView .launch-mode-picker button:active{transform:scale(.98)}
+#homeView .launch-setup .arena-length{padding:0}
+#homeView .launch-setup .arena-length select{min-height:44px;border-radius:7px}
+#homeView .launch-setup .arena-primary{max-width:none;width:100%;min-height:51px;border-radius:8px;letter-spacing:.025em;font-size:16px}
+#homeView .launch-career{padding:19px;background:linear-gradient(160deg,#294558,#142838 60%,#10202e);border:1px solid #496576;gap:12px;border-radius:12px}
+#homeView .launch-career .arena-career-head h3{font-size:clamp(23px,3vw,35px);margin:8px 0}
+#homeView .launch-career .arena-jersey.portrait{width:90px;height:100px}
+#homeView .launch-career-status{display:flex;flex-wrap:wrap;gap:6px}
+#homeView .launch-career-status span{font-size:12px;color:#c1d4e2;background:#0d2231;border:1px solid #466274;padding:5px 8px;border-radius:5px}
+#homeView #launchSelection[data-ready=true]{color:#b5f4cf;background:#183c32;border-color:#427961}
+#homeView .launch-career .arena-next{border-left:3px solid #8ebacd;padding:12px;background:#0b1c2a}
+#homeView .launch-career-buttons{display:grid;grid-template-columns:1.5fr 1fr;gap:7px}
+#homeView .launch-career-buttons button{padding:10px 7px;min-height:47px;font-size:13px}
+#homeView #launchCareerNow{background:var(--md-gold);color:#142231;border:1px solid #f8da79}
+#homeView #launchCareerNow:disabled{background:#273b48;color:#a2b7c5;border-color:#465c6a}
+#homeView .launch-career-open{background:#183142}
+#homeView .launch-career .arena-compact-stats{margin-top:auto;padding:8px 0;border-top:1px solid #365164}
+#homeView .launch-career .arena-contract{margin:0}
+#homeView .launch-modes-heading h3{margin:1px 0 0;font-size:19px;letter-spacing:-.025em}
+#homeView .launch-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#homeView .launch-mode-grid .arena-mode{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:116px;gap:8px;padding:14px;border-radius:9px;align-items:center;border-color:#3f5a6c}
+#homeView .launch-mode-mark{grid-column:1/-1;justify-self:start;color:#d5e9f2;padding:6px 9px;background:#0a1b2ca0;border:1px solid #728da04a;border-radius:5px;font-size:12px;font-style:italic;font-weight:900;letter-spacing:.06em}
+#homeView .launch-mode-grid .arena-mode-content{display:grid;gap:4px;min-width:0}
+#homeView .launch-mode-grid .arena-mode-content strong{font-size:16px}
+#homeView .launch-mode-grid .arena-mode-content small{display:block;color:#c4d1df;font-size:12px;overflow-wrap:anywhere}
+#homeView .launch-story{background:linear-gradient(130deg,#254653,#112b37)}
+#homeView .launch-mode-chevron{font-size:25px;color:#b4d2de}
+#homeView .launch-mode-grid .arena-mode:hover,#homeView .launch-mode-grid .arena-mode:focus-visible{border-color:var(--md-gold)}
+@media(max-width:900px){#homeView .launch-grid{grid-template-columns:minmax(0,1.35fr) minmax(225px,1fr)}#homeView .launch-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px) and (orientation:portrait){#homeView .launch-grid{grid-template-columns:1fr}#homeView .launch-hero-art{height:190px;padding:16px}#homeView .launch-setup{padding:13px;gap:9px}#homeView .launch-career{padding:15px}#homeView .launch-mode-grid .arena-mode{min-height:96px;padding:10px}#homeView .launch-mode-picker button{padding:9px 6px;min-height:57px}#homeView .launch-mode-picker button strong{font-size:13px}#homeView .launch-mode-picker button small{font-size:11px}#homeView .arena-topline h2{font-size:29px}}
+@media(orientation:landscape) and (max-height:600px){
+ #homeView{gap:7px}#homeView .arena-topline h2{font-size:23px}#homeView .arena-welcome{font-size:10px}#homeView .launch-grid{grid-template-columns:minmax(0,1.5fr) minmax(215px,1fr);gap:8px}#homeView .launch-hero-art{height:104px;padding:10px 12px}#homeView .launch-hero-art h3{font-size:clamp(24px,3.4vw,42px)}#homeView .launch-hero-art p{display:none}#homeView .launch-tag{font-size:10px}#homeView .launch-hero-art .arena-venue-label{font-size:9px;top:6px;right:6px}#homeView .launch-setup{padding:9px 10px;gap:7px}#homeView .launch-match-head h3{font-size:16px}#launchMatchSummary{font-size:11px}#homeView .launch-mode-picker button{min-height:44px;gap:2px;padding:6px;text-align:center;align-items:center}#homeView .launch-mode-picker button strong{font-size:12px}#homeView .launch-mode-picker button small{font-size:10px}#homeView .launch-setup .arena-length select{min-height:34px}#homeView .launch-setup .arena-primary{min-height:44px;font-size:14px}#homeView .launch-career{gap:7px;padding:10px}#homeView .launch-career .arena-career-head h3{font-size:21px;margin:3px 0}#homeView .launch-career .arena-jersey.portrait{width:53px;height:57px}#homeView .launch-career-status span{font-size:10px;padding:4px 5px}#homeView .launch-career .arena-next{padding:7px}#homeView .launch-career-buttons button{font-size:12px;min-height:44px;padding:6px}#homeView .launch-career .arena-compact-stats{padding:4px 0}#homeView .launch-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#homeView .launch-mode-grid .arena-mode{min-height:60px;grid-template-rows:auto;grid-template-columns:1fr;gap:3px;padding:8px}#homeView .launch-mode-mark,#homeView .launch-mode-chevron{display:none}#homeView .launch-mode-grid .arena-mode-content strong{font-size:12px}#homeView .launch-mode-grid .arena-mode-content small{font-size:10px}#homeView .launch-modes-heading h3{font-size:14px}#homeView .launch-career .arena-contract{font-size:11px}
+}
+@media(orientation:landscape) and (max-width:650px){#homeView .launch-grid{grid-template-columns:1fr}#homeView .launch-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#homeView *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">CR.</div><div><h1>CRICKET RISE 3D</h1><div class="sub">Road to Legend</div></div></div><div class="wallet"><span id="navXP">0 XP</span><strong id="navCoins">250 coins</strong></div></header><nav class="game-nav" aria-label="Game sections"><button class="nav-btn active" data-view="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</button><button class="nav-btn" data-view="career"><span class="nav-icon" aria-hidden="true">♙</span>Career</button><button class="nav-btn" data-view="play"><span class="nav-icon" aria-hidden="true">▶</span>Play</button><button class="nav-btn" data-view="league"><span class="nav-icon" aria-hidden="true">🏆</span>Leagues</button><button class="nav-btn" data-view="shop"><span class="nav-icon" aria-hidden="true">🏏</span>Kit</button><button class="nav-btn" data-view="auction"><span class="nav-icon" aria-hidden="true">◆</span>Premier</button></nav>
 <section id="homeView" class="cr-lobby arena-lobby">
   <div class="rotate-prompt" id="rotatePrompt"><span class="rotate-symbol" aria-hidden="true">▯↻</span><div><strong>Play in landscape</strong><small>Rotate your phone for the full gaming layout.</small></div><button id="rotateDismiss" type="button" aria-label="Dismiss rotate reminder">×</button></div>
-  <div class="arena-topline"><div><p class="arena-welcome">WELCOME BACK, <strong id="homePlayer">Rookie</strong></p><h2>Road to Legend</h2></div><div class="arena-top-actions"><button type="button" id="landscapeMode" class="landscape-toggle" aria-pressed="false" aria-label="Enter fullscreen landscape mode"><span aria-hidden="true">⛶</span><span id="landscapeLabel">Fullscreen</span></button><button data-go="career" class="arena-profile-link"><span class="arena-mini-face portrait" aria-hidden="true"></span><span>My player<small id="crHomeRole">All-rounder</small></span></button></div></div><p id="landscapeNotice" role="status" hidden></p>
-  <div class="arena-main-grid">
-    <article class="rise-hero arena-match-hero">
+  <div class="arena-topline"><div><p class="arena-welcome">WELCOME BACK, <strong id="homePlayer">Rookie</strong></p><h2>Matchday</h2></div><div class="arena-top-actions"><button type="button" id="landscapeMode" class="landscape-toggle" aria-pressed="false" aria-label="Enter fullscreen landscape mode"><span aria-hidden="true">⛶</span><span id="landscapeLabel">Fullscreen</span></button><button data-go="career" class="arena-profile-link"><span class="arena-mini-face portrait" aria-hidden="true"></span><span>My player<small id="crHomeRole">All-rounder</small></span></button></div></div><p id="landscapeNotice" role="status" hidden></p>
+  <div class="arena-main-grid launch-grid">
+    <article class="rise-hero arena-match-hero launch-match">
       <div class="arena-hero-shade"></div>
-      <div class="arena-hero-content">
-        <span class="arena-category"><i></i> QUICK PLAY</span>
-        <h3>Take the<br>crease.</h3>
+      <div class="launch-hero-art"><span class="arena-venue-label">RISE ARENA</span><div><span class="launch-tag">QUICK PLAY</span><h3>Own the crease.</h3><p>Get straight into the action.</p></div></div>
+      <div class="arena-hero-content launch-setup">
+        <div class="launch-match-head"><h3>Quick match</h3><span id="launchMatchSummary">Full match · 2 overs</span></div>
         <div class="arena-format" id="homeFormat">
-          <div class="arena-format-row" role="group" aria-label="Match format"><button type="button" data-home-mode="full" aria-pressed="true">Full match</button><button type="button" data-home-mode="chase" aria-pressed="false">Chase</button><button type="button" data-home-mode="defend" aria-pressed="false">Defend</button></div>
-          <div class="arena-length"><label for="homeOvers">Overs</label><select id="homeOvers"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="5">5 overs</option></select></div>
+          <div class="arena-format-row launch-mode-picker" role="group" aria-label="Match format"><button type="button" data-home-mode="full" aria-pressed="true"><strong>Full match</strong><small>Bat & bowl</small></button><button type="button" data-home-mode="chase" aria-pressed="false"><strong>Chase</strong><small>Reach target</small></button><button type="button" data-home-mode="defend" aria-pressed="false"><strong>Defend</strong><small>Protect score</small></button></div>
+          <div class="arena-length"><label for="homeOvers">Overs per innings</label><select id="homeOvers"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="5">5 overs</option></select></div>
         </div>
         <button id="homePlay" class="arena-primary"><span>Play match</span></button><button id="homeResume" class="arena-primary" hidden>Resume match</button>
       </div>
-      <span class="arena-venue-label">RISE ARENA</span>
     </article>
-    <article class="arena-career">
-      <div class="arena-career-head"><div><p class="arena-category">MY CAREER</p><h3 id="homeRank">Gully Cricket</h3><span id="crHomeSeason">Season 1</span></div><div class="arena-jersey portrait"><span id="homeNumber">07</span></div></div>
-      <div class="arena-career-progress"><div class="arena-progress-caption"><span>Next rank</span><strong id="homeNextRank">Earn XP</strong></div><div class="cr-progress" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="homeProgress"></i></div></div>
-      <div class="arena-next"><span>NEXT CAREER FIXTURE</span><strong id="homeOpponent">Next opponent</strong><small id="homeFixture">Full match · 2 overs</small></div>
-      <button data-go="career" class="arena-secondary">Continue career</button>
+    <article class="arena-career launch-career">
+      <div class="arena-career-head"><div><p class="arena-category">PLAYER CAREER</p><h3 id="homeRank">Gully Cricket</h3><span id="crHomeSeason">Season 1</span></div><div class="arena-jersey portrait"><span id="homeNumber">07</span></div></div>
+      <div class="launch-career-status"><span id="launchSelection">Selected</span><span id="launchFitness">Fitness 100/100</span></div>
+      <div class="arena-career-progress"><div class="arena-progress-caption"><span>Rank progress</span><strong id="homeNextRank">Earn XP</strong></div><div class="cr-progress" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="homeProgress"></i></div></div>
+      <div class="arena-next"><span>NEXT FIXTURE</span><strong id="homeOpponent">Next opponent</strong><small id="homeFixture">Full match · 2 overs</small></div>
+      <div class="launch-career-buttons"><button type="button" id="launchCareerNow" class="arena-secondary">Play career fixture</button><button data-go="career" class="arena-secondary launch-career-open">Career hub</button></div>
       <div class="arena-compact-stats"><div><b id="homeMatches">0</b><span>Matches</span></div><div><b id="homeWins">0</b><span>Wins</span></div><div><b id="homeRuns">0</b><span>Runs</span></div><div><b id="homeWickets">0</b><span>Wkts</span></div></div>
       <small class="arena-contract" id="homeContract">Free agent</small>
     </article>
   </div>
 
-  <div class="arena-mode-grid" aria-label="Game modes">
-    <button data-go="auction" class="arena-mode arena-franchise"><span class="arena-mode-icon">RPL</span><span class="arena-mode-content"><strong>Premier League</strong><small>Auction · Squad · Season</small></span></button>
-    <button data-go="league" class="arena-mode arena-tournament"><span class="arena-mode-icon">🏆</span><span class="arena-mode-content"><strong>Tournaments</strong><small>Compete for trophies</small></span></button>
-    <button data-go="shop" class="arena-mode arena-gear"><span class="arena-mode-icon">🏏</span><span class="arena-mode-content"><strong>Kit room</strong><small>Equipment & upgrades</small></span></button>
+  <div class="launch-modes-heading"><h3>Your cricket world</h3></div>
+  <div class="arena-mode-grid launch-mode-grid" aria-label="Game modes">
+    <button data-go="auction" class="arena-mode arena-franchise"><span class="launch-mode-mark">RPL</span><span class="arena-mode-content"><strong>Premier League</strong><small id="launchAuctionState">Auction · Squad · Season</small></span></button>
+    <button type="button" id="launchStory" class="arena-mode launch-story"><span class="launch-mode-mark">STORY</span><span class="arena-mode-content"><strong>Road to legend</strong><small>Story & franchise player</small></span></button>
+    <button data-go="league" class="arena-mode arena-tournament"><span class="launch-mode-mark">CUP</span><span class="arena-mode-content"><strong>Tournaments</strong><small id="launchCupState">Compete for trophies</small></span></button>
+    <button data-go="shop" class="arena-mode arena-gear"><span class="launch-mode-mark">KIT</span><span class="arena-mode-content"><strong>Kit room</strong><small id="launchKitState">Equipment & upgrades</small></span></button>
   </div>
   <details class="arena-challenges challenge-section"><summary><div><h3>Match-day challenges</h3><span>Play short pressure scenarios</span></div><strong id="challengeCount">0/5 completed</strong></summary><div id="challengeCards" class="challenge-grid"></div></details>
 </section>
@@ -1095,4 +1162,18 @@ document.addEventListener('fullscreenchange',sync);document.getElementById('rota
  watch(['auctionPhase','auctionCount','squadBalance','xiStatus','auctionLive','lotRole','premierStatus','seasonStart','premierRows'],league);
  document.querySelectorAll('[data-ptab]').forEach(b=>b.addEventListener('click',league));
 })();
-</script><script src="./story-mode.js?v=1"></script></body></html>
+</script><script src="./story-mode.js?v=1"></script><script id="matchday-ui">
+(()=>{
+ const el=id=>document.getElementById(id),read=id=>el(id)?.textContent.trim()||'',put=(id,v)=>{if(el(id)&&el(id).textContent!==v)el(id).textContent=v};
+ const sync=()=>{const mode=document.querySelector('[data-home-mode][aria-pressed="true"]')?.dataset.homeMode||'full',overs=el('homeOvers').value;put('launchMatchSummary',el('homeResume').hidden?({full:'Full match',chase:'Chase target',defend:'Defend score'}[mode]+' · '+overs+(overs==='1'?' over':' overs')):'Match in progress');
+ const selected=read('crSelection'),fitness=read('crFitness');put('launchSelection',selected);el('launchSelection').dataset.ready=String(selected==='Selected');put('launchFitness','Fitness '+fitness);
+ el('launchCareerNow').disabled=el('careerPlay').disabled;put('launchCareerNow',el('careerPlay').textContent.trim());
+ put('launchAuctionState',read('auctionPhase')||'Auction · Squad · Season');put('launchCupState',read('trophyCount')||'Compete for trophies');put('launchKitState',read('kitCollect')||'Equipment & upgrades');
+ };
+ el('launchCareerNow').addEventListener('click',()=>el('careerPlay').click());
+ el('launchStory').addEventListener('click',()=>{showView('career');document.querySelector('[data-ctab="story"]')?.click()});
+ el('homeOvers').addEventListener('change',sync);document.querySelectorAll('[data-home-mode]').forEach(b=>b.addEventListener('click',sync));
+ let queued=false;const observer=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;sync()})}});
+ ['homeResume','crSelection','crFitness','careerPlay','auctionPhase','trophyCount','kitCollect'].forEach(id=>{const n=el(id);if(n)observer.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled']})});sync();
+})();
+</script></body></html>
