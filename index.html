@@ -177,9 +177,76 @@ body:has(#playView[hidden]){background:radial-gradient(ellipse at 85% -15%,#1b31
 #auctionView #lotPortrait{width:100%;height:auto;aspect-ratio:1;min-height:0;align-self:center;max-width:340px}
 @media(max-width:760px){#shopView .hub-heading,#leagueView .hub-heading{flex-wrap:wrap;gap:8px;padding:4px 0 12px}#shopView .kit-equipped{padding:12px}#kitEquipped{grid-template-columns:1fr;gap:6px}.kit-equipped-slot{padding:9px;gap:10px}.kit-equipped-slot .kit-icon{width:36px;height:36px;font-size:19px}.kit-filterbar{flex-wrap:wrap;gap:10px}.kit-tabs{width:100%}.kit-tabs button{flex:1 0 auto;padding:8px}.kit-owned{min-height:34px}#shopView .equipment-grid,#leagueView .cup-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shopView .item-card,#leagueView .item-card{padding:12px}#shopView .item-card .item-title,#leagueView .item-card .item-title{font-size:16px}#shopView .item-card p,#leagueView .item-card p{font-size:13px}#leagueView .cup-grid{grid-template-columns:1fr}#scorecardDialog{padding:14px}#scorecardDialog header{top:-14px}}
 @media(max-width:350px){#shopView .equipment-grid{grid-template-columns:1fr}}
+</style><style id="road-to-legend-landscape">
+/* Landscape-first launcher; no transforms or orientation hacks on gameplay canvas. */
+#homeView{gap:12px}
+#homeView .arena-topline{min-height:50px}#homeView .arena-topline h2{font-size:clamp(30px,3.5vw,48px);letter-spacing:-.055em}
+.arena-top-actions{display:flex;align-items:center;gap:8px}
+.landscape-toggle{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px 13px;border:1px solid #3d546b;border-radius:9px;background:#132337;color:#e8f0f9;font-size:13px;white-space:nowrap}.landscape-toggle>span:first-child{font-size:22px;line-height:1}
+#landscapeNotice:not([hidden]){font-size:13px;color:#f8d76c;margin:0;padding:10px 12px;background:#1a2a3b;border-radius:8px;border:1px solid #3f5163}
+#homeView .arena-match-hero.rise-hero{min-height:clamp(315px,52dvh,495px);background-position:70% center;border-radius:13px}
+#homeView .arena-hero-content{width:min(490px,76%);padding:clamp(16px,2vw,30px);justify-content:center}
+#homeView .arena-hero-content h3{font-size:clamp(44px,5.6vw,88px);margin:9px 0 17px}
+#homeView .arena-format-row{border-color:#455b73}
+#homeView .arena-career{background:linear-gradient(155deg,#23384c,#101b28 80%);gap:12px}
+#homeView .arena-mode-grid{gap:10px}
+#homeView .arena-mode{min-height:84px}
+#homeView .arena-challenges summary{padding:12px 0}
+.rotate-prompt{display:none}
+@media(orientation:portrait) and (max-width:780px){#rotatePrompt:not([hidden]){display:flex;align-items:center;gap:10px;padding:10px 12px;background:#243244;border:1px solid #5b5942;border-radius:10px}.rotate-symbol{font-size:24px;color:#f8d76c;flex-shrink:0}.rotate-prompt div{display:grid;gap:3px;flex:1}.rotate-prompt strong{font-size:14px}.rotate-prompt small{font-size:12px;color:#bbc7d6}.rotate-prompt button{flex:none;background:transparent;color:#d1d9e1;font-size:20px;padding:3px 7px;min-height:38px}#homeView .arena-topline h2{font-size:24px}.landscape-toggle{min-height:38px;padding:7px 9px}.landscape-toggle #landscapeLabel{display:none}#homeView .arena-hero-content{width:100%;padding:18px;max-width:340px}#homeView .arena-match-hero.rise-hero{min-height:330px}#homeView .arena-mode{min-height:110px}}
+/* Phone landscape: compact navigation rail plus wide home, reachable controls. */
+@media(orientation:landscape) and (max-height:600px){
+.wrap:has(#playView[hidden]){display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:auto 1fr auto;gap:7px 10px;padding:6px max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))!important;min-height:100dvh;max-width:none}
+.wrap:has(#playView[hidden])>.top{grid-column:1/-1;grid-row:1;margin:0;padding:0 0 5px;min-height:34px}
+.wrap:has(#playView[hidden]) .brand .logo{width:30px;height:30px;font-size:15px}
+.wrap:has(#playView[hidden]) .brand h1{font-size:15px;line-height:1.05}
+.wrap:has(#playView[hidden]) .brand .sub{font-size:9px}
+.wrap:has(#playView[hidden]) .wallet span,.wrap:has(#playView[hidden]) .wallet strong{font-size:11px;padding:5px 8px}
+.wrap:has(#playView[hidden])>.game-nav{grid-column:1;grid-row:2;position:sticky!important;top:6px!important;bottom:auto!important;left:auto!important;right:auto!important;display:flex!important;flex-direction:column;gap:3px;padding:0;background:transparent;border:0;align-self:start}
+.wrap:has(#playView[hidden])>.game-nav .nav-btn{min-height:42px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:4px 3px;white-space:normal}
+.wrap:has(#playView[hidden])>.game-nav .nav-btn .nav-icon{font-size:15px;min-width:16px}
+.wrap:has(#playView[hidden])>.game-nav .nav-btn.active{box-shadow:inset 2px 0 #f8d76c}
+.wrap:has(#playView[hidden])>section:not([hidden]){grid-column:2;grid-row:2}
+.wrap:has(#playView[hidden])>.footer{grid-column:2;grid-row:3;margin:0;font-size:10px}
+#homeView{gap:7px}#homeView .arena-topline{min-height:35px;gap:8px}
+#homeView .arena-topline h2{font-size:24px;margin:2px 0 0}#homeView .arena-welcome{font-size:10px}
+#homeView .arena-profile-link{font-size:12px;padding:4px 7px;gap:5px;min-height:35px}
+#homeView .arena-profile-link small{font-size:10px}#homeView .arena-mini-face.portrait{width:28px;height:28px;min-height:28px}
+#homeView .landscape-toggle{min-height:35px;padding:5px 8px;font-size:11px}
+#homeView .arena-main-grid{grid-template-columns:minmax(0,1.45fr) minmax(190px,1fr);gap:8px}
+#homeView .arena-match-hero.rise-hero{min-height:230px;max-height:none;border-radius:10px;background-position:67% center}
+#homeView .arena-hero-content{padding:12px;width:83%;max-width:365px;justify-content:center}
+#homeView .arena-category{font-size:10px}
+#homeView .arena-hero-content h3{font-size:clamp(34px,5.4vw,53px);line-height:.92;margin:6px 0 10px}
+#homeView .arena-format{gap:5px;margin-bottom:7px;max-width:290px}
+#homeView .arena-format-row{gap:2px;padding:3px}
+#homeView .arena-format-row button{min-height:34px;font-size:11px;padding:5px 3px}
+#homeView .arena-length{font-size:12px}#homeView .arena-length select{min-height:32px;padding:3px 10px;font-size:12px}
+#homeView .arena-primary{min-height:42px;font-size:13px}
+#homeView .arena-venue-label{display:none}
+#homeView .arena-career{padding:10px;gap:7px;border-radius:10px}
+#homeView .arena-career-head h3{font-size:21px;margin:4px 0}
+#homeView .arena-career-head div>span{font-size:11px}
+#homeView .arena-jersey.portrait{width:42px;height:42px;min-height:42px}
+#homeView .arena-progress-caption{font-size:10px}
+#homeView .arena-next{padding:7px;gap:3px}
+#homeView .arena-next span{font-size:10px}#homeView .arena-next strong{font-size:15px}#homeView .arena-next small{font-size:11px}
+#homeView .arena-secondary{min-height:37px;font-size:12px;padding:6px}
+#homeView .arena-compact-stats{gap:2px}#homeView .arena-compact-stats b{font-size:17px}#homeView .arena-compact-stats span{font-size:10px}
+#homeView .arena-contract{font-size:10px;margin:0}
+#homeView .arena-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#homeView .arena-mode{min-height:44px;padding:7px;flex-direction:row;align-items:center;gap:6px}
+#homeView .arena-mode-icon{width:29px;min-width:29px;height:29px;font-size:15px}
+#homeView .arena-franchise .arena-mode-icon{font-size:10px}
+#homeView .arena-mode-content strong{font-size:12px}
+#homeView .arena-mode-content small{display:none}
+#homeView .arena-challenges{padding:0 10px}#homeView .arena-challenges summary{padding:9px 0}#homeView .arena-challenges summary h3{font-size:13px;margin:0}#homeView .arena-challenges summary span{display:none}#homeView .arena-challenges summary strong{font-size:11px}
+}
+@media(orientation:landscape) and (max-width:620px){#homeView .arena-main-grid{grid-template-columns:1fr}#homeView .arena-topline h2{font-size:20px}#homeView #landscapeLabel{display:none}}
 </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">CR.</div><div><h1>CRICKET RISE 3D</h1><div class="sub">Road to Legend</div></div></div><div class="wallet"><span id="navXP">0 XP</span><strong id="navCoins">250 coins</strong></div></header><nav class="game-nav" aria-label="Game sections"><button class="nav-btn active" data-view="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</button><button class="nav-btn" data-view="career"><span class="nav-icon" aria-hidden="true">♙</span>Career</button><button class="nav-btn" data-view="play"><span class="nav-icon" aria-hidden="true">▶</span>Play</button><button class="nav-btn" data-view="league"><span class="nav-icon" aria-hidden="true">🏆</span>Leagues</button><button class="nav-btn" data-view="shop"><span class="nav-icon" aria-hidden="true">🏏</span>Kit</button><button class="nav-btn" data-view="auction"><span class="nav-icon" aria-hidden="true">◆</span>Premier</button></nav>
 <section id="homeView" class="cr-lobby arena-lobby">
-  <div class="arena-topline"><div><p class="arena-welcome">WELCOME BACK, <strong id="homePlayer">Rookie</strong></p><h2>Ready for match day?</h2></div><button data-go="career" class="arena-profile-link"><span class="arena-mini-face portrait" aria-hidden="true"></span><span>My player<small id="crHomeRole">All-rounder</small></span></button></div>
+  <div class="rotate-prompt" id="rotatePrompt"><span class="rotate-symbol" aria-hidden="true">▯↻</span><div><strong>Play in landscape</strong><small>Rotate your phone for the full gaming layout.</small></div><button id="rotateDismiss" type="button" aria-label="Dismiss rotate reminder">×</button></div>
+  <div class="arena-topline"><div><p class="arena-welcome">WELCOME BACK, <strong id="homePlayer">Rookie</strong></p><h2>Road to Legend</h2></div><div class="arena-top-actions"><button type="button" id="landscapeMode" class="landscape-toggle" aria-pressed="false" aria-label="Enter fullscreen landscape mode"><span aria-hidden="true">⛶</span><span id="landscapeLabel">Fullscreen</span></button><button data-go="career" class="arena-profile-link"><span class="arena-mini-face portrait" aria-hidden="true"></span><span>My player<small id="crHomeRole">All-rounder</small></span></button></div></div><p id="landscapeNotice" role="status" hidden></p>
   <div class="arena-main-grid">
     <article class="rise-hero arena-match-hero">
       <div class="arena-hero-shade"></div>
@@ -203,8 +270,8 @@ body:has(#playView[hidden]){background:radial-gradient(ellipse at 85% -15%,#1b31
       <small class="arena-contract" id="homeContract">Free agent</small>
     </article>
   </div>
-  <div class="arena-mode-title"><h3>Explore game modes</h3></div>
-  <div class="arena-mode-grid">
+
+  <div class="arena-mode-grid" aria-label="Game modes">
     <button data-go="auction" class="arena-mode arena-franchise"><span class="arena-mode-icon">RPL</span><span class="arena-mode-content"><strong>Premier League</strong><small>Auction · Squad · Season</small></span></button>
     <button data-go="league" class="arena-mode arena-tournament"><span class="arena-mode-icon">🏆</span><span class="arena-mode-content"><strong>Tournaments</strong><small>Compete for trophies</small></span></button>
     <button data-go="shop" class="arena-mode arena-gear"><span class="arena-mode-icon">🏏</span><span class="arena-mode-content"><strong>Kit room</strong><small>Equipment & upgrades</small></span></button>
@@ -762,4 +829,11 @@ $('swipePad').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.
 $('aimLeft').onclick=()=>aim(-1);$('aimCenter').onclick=()=>aim(0);$('aimRight').onclick=()=>aim(1);let homeQuickMode='full';document.querySelectorAll('[data-home-mode]').forEach(b=>b.onclick=()=>{homeQuickMode=b.dataset.homeMode;document.querySelectorAll('[data-home-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});$('homePlay').onclick=()=>{document.querySelector('.nav-btn[data-view="play"]').click();if(!crActive()){$('gameMode').value=homeQuickMode;$('matchOvers').value=$('homeOvers').value;$('gameMode').onchange?.();}};document.querySelectorAll('[data-kit-slot]').forEach(b=>b.onclick=()=>{kitSlot=b.dataset.kitSlot;document.querySelectorAll('[data-kit-slot]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderShop()});$('kitOwned').onchange=renderShop;$('homeResume').onclick=()=>{showView('play');setPaused(false)};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));settings();setActions();update();renderAll();showView('home');
 </script><script src="./premier-model.js?phase56=1"></script><script src="./premier-league.js?phase56=2"></script><script src="./challenges.js?v=1"></script><script id="cr-career-rpl-ui">
 (()=>{const teamPick=document.getElementById('teamPick'),selection=document.getElementById('rplSelected');const sync=()=>{const selected=teamPick.querySelector('[aria-pressed="true"]');if(selected)selection.textContent=selected.lastElementChild.textContent};new MutationObserver(sync).observe(teamPick,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync();})();
+</script><script id="rise-landscape-ui">
+(()=>{const button=document.getElementById('landscapeMode'), label=document.getElementById('landscapeLabel'), notice=document.getElementById('landscapeNotice'), prompt=document.getElementById('rotatePrompt');let ownsLock=false;
+const say=text=>{notice.textContent=text;notice.hidden=!text};
+const sync=()=>{const active=!!document.fullscreenElement;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen landscape mode');label.textContent=active?'Exit fullscreen':'Fullscreen';if(!active&&ownsLock){try{screen.orientation?.unlock?.()}catch{}ownsLock=false}};
+button.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();say('');return}if(!document.documentElement.requestFullscreen){say('Rotate your phone sideways. This browser does not support page fullscreen.');return}await document.documentElement.requestFullscreen();if(screen.orientation?.lock&&matchMedia('(pointer:coarse)').matches){try{await screen.orientation.lock('landscape');ownsLock=true}catch{say('Rotate your phone sideways for landscape mode.')}}}catch{say('Fullscreen is unavailable here. Rotate your phone sideways.')}finally{sync()}});
+document.addEventListener('fullscreenchange',sync);document.getElementById('rotateDismiss').addEventListener('click',()=>{prompt.hidden=true});matchMedia('(orientation:landscape)').addEventListener?.('change',e=>{if(e.matches)say('')});sync();
+})();
 </script></body></html>
