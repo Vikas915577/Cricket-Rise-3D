@@ -24,7 +24,11 @@ function ring(radius,y,height,m,parent=arena){let obj=mesh(parent,new T.Cylinder
 for(let i=0;i<12;i++){let r=47+i*.85,y=.6+i*.56;ring(r,y,.54,i%3===0?concrete:seat);let tread=new T.Mesh(new T.RingGeometry(r,r+.83,96),i%3===0?concrete:seat);tread.rotation.x=-Math.PI/2;tread.position.set(0,y+.27,20);tread.scale.y=.92;arena.add(tread);}
 ring(59,8,1.5,rim);ring(46.6,.7,1.4,ad);ring(58.8,8.9,.23,gold);
 let crowd=new T.InstancedMesh(new T.SphereGeometry(1,6,4),mat('#ffffff'),3000),dummy=new T.Object3D(),palette=['#b3bfc2','#53617c','#ac9d74','#314c5f','#a35d42','#ddd4b7','#4a8270'];let n=0;for(let row=0;row<10;row++)for(let j=0;j<300;j++){let a=j/300*Math.PI*2+row*.008,r=47.8+row*.85;dummy.position.set(Math.cos(a)*r,1.3+row*.56,20+Math.sin(a)*r*.92);dummy.scale.set(.13,.28,.13);dummy.updateMatrix();crowd.setMatrixAt(n,dummy.matrix);crowd.setColorAt(n++,new T.Color(palette[(j*7+row*5+j%11)%palette.length]));}arena.add(crowd);
-const pole=mat('#75858d'),lamp=mat('#f8f3cf',.4,.1);for(let a of [.35,1.75,3.12,4.5,5.6]){let x=Math.cos(a)*51,z=20+Math.sin(a)*48;mesh(arena,cyl,pole,[x,9,z],[.14,18,.14]);let g=group(arena,[x,18,z]);g.rotation.y=-a+Math.PI/2;mesh(g,box,dark,[0,0,0],[3.6,1.3,.18]);for(let r=0;r<3;r++)for(let j=0;j<7;j++)mesh(g,box,lamp,[-1.47+j*.49,-.4+r*.4,.12],[.39,.28,.08]);}
+const bloom=document.createElement('canvas');bloom.height=bloom.width=128;
+const bg=bloom.getContext('2d'),glow=bg.createRadialGradient(64,64,1,64,64,64);
+glow.addColorStop(0,'rgba(255,252,225,.86)');glow.addColorStop(.32,'rgba(255,211,160,.25)');glow.addColorStop(1,'rgba(255,190,120,0)');bg.fillStyle=glow;bg.fillRect(0,0,128,128);
+const glowMaterial=new T.SpriteMaterial({map:new T.CanvasTexture(bloom),blending:T.AdditiveBlending,transparent:true,depthWrite:false});
+const pole=mat('#75858d'),lamp=mat('#f8f3cf',.4,.1);for(let a of [.35,1.75,3.12,4.5,5.6]){let x=Math.cos(a)*51,z=20+Math.sin(a)*48;mesh(arena,cyl,pole,[x,9,z],[.14,18,.14]);let g=group(arena,[x,18,z]);g.rotation.y=-a-Math.PI/2;let halo=new T.Sprite(glowMaterial);halo.scale.set(10,7,1);halo.position.z=.33;g.add(halo);mesh(g,box,dark,[0,0,0],[3.6,1.3,.18]);for(let r=0;r<3;r++)for(let j=0;j<7;j++)mesh(g,box,lamp,[-1.47+j*.49,-.4+r*.4,.12],[.39,.28,.08]);}
 const tree=mat('#294e35'),building=[mat('#aaa08d'),mat('#8a989d'),mat('#b5a186')];for(let i=0;i<18;i++){let a=i/18*Math.PI*2,r=49,x=Math.cos(a)*r,z=20+Math.sin(a)*r;if(i%3===0){mesh(local,box,building[i%3],[x,1.9,z],[6,3.8,5]);mesh(local,box,dark,[x,4,z],[6.4,.28,5.4]);}else{mesh(local,cyl,wood,[x,1.4,z],[.18,2.8,.18]);mesh(local,sphere,tree,[x,3.3,z],[1.8,2.2,1.7]);}}
 for(let z of [0,20]){for(let x of [-.19,0,.19])mesh(scene,cyl,wood,[x,.37,z],[.036,.74,.036],true);mesh(scene,box,wood,[0,.76,z],[.47,.035,.06],true)}
 function capsule(parent,m,p,s){return mesh(parent,caps,m,p,s,true)}
@@ -100,9 +104,9 @@ const batter=rig(true,'blue'),partner=rig(true,'blue'),bowler=rig(false,'red','b
 const ball=mesh(scene,new T.SphereGeometry(1,20,12),mat('#eee9d2',.48),[0,1,10],[.085,.085,.085],true);
  const seam=new T.Mesh(new T.TorusGeometry(.97,.035,5,24),seamMat);ball.add(seam);seam.rotation.x=Math.PI/2;
  const boardMat=mat('#102631'), boardFrame=mat('#b19a71');
- for(let i=0;i<16;i++){let a=i*Math.PI/8,x=Math.cos(a)*45.9,z=20+Math.sin(a)*42.2;let g=group(arena,[x,.55,z]);g.rotation.y=-a+Math.PI/2;mesh(g,box,boardMat,[0,0,0],[5.5,.78,.13]);mesh(g,box,boardFrame,[0,.42,0],[5.5,.05,.145]);}
+ for(let i=0;i<16;i++){let a=i*Math.PI/8,x=Math.cos(a)*45.9,z=20+Math.sin(a)*42.2;let g=group(arena,[x,.55,z]);g.rotation.y=-a-Math.PI/2;let halo=new T.Sprite(glowMaterial);halo.scale.set(10,7,1);halo.position.z=.33;g.add(halo);mesh(g,box,boardMat,[0,0,0],[5.5,.78,.13]);mesh(g,box,boardFrame,[0,.42,0],[5.5,.05,.145]);}
  // Lightweight roof canopy segments and aisle structure.
- for(let i=0;i<32;i++){let a=i*Math.PI/16,x=Math.cos(a)*56,z=20+Math.sin(a)*51.5;let g=group(arena,[x,9.3,z]);g.rotation.y=-a+Math.PI/2;mesh(g,box,rim,[0,0,0],[10.3,.12,4.2]);if(i%2===0)mesh(g,box,concrete,[0,-2.8,-1.5],[.24,5.6,.24]);}
+ for(let i=0;i<32;i++){let a=i*Math.PI/16,x=Math.cos(a)*56,z=20+Math.sin(a)*51.5;let g=group(arena,[x,9.3,z]);g.rotation.y=-a-Math.PI/2;let halo=new T.Sprite(glowMaterial);halo.scale.set(10,7,1);halo.position.z=.33;g.add(halo);mesh(g,box,rim,[0,0,0],[10.3,.12,4.2]);if(i%2===0)mesh(g,box,concrete,[0,-2.8,-1.5],[.24,5.6,.24]);}
  // Batch repeated static roof beams and boards, preserving their local transforms.
  const batches=new Map();
  for(const parent of [...arena.children])if(parent.isGroup){
@@ -150,10 +154,25 @@ function place(r,x,z,rot,kind,t){r.root.position.set(x,.075,z);
 let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high',goodWindows=0;
  function configure(q){preset=q;quality=q==='low'?1:q==='high'?1.8:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));renderer.shadowMap.enabled=q!=='low';crowd.count=q==='low'?1200:3000;sizeW=0;avg=16.7;lastFrame=0;count=0;goodWindows=0;}
  configure('auto');
+let pro=null,ready=false;
+if(typeof DecompressionStream==='function'){
+ import('./athlete/striker.js').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
+}
+const edge=new T.DirectionalLight(0xffb37a,1.35);edge.position.set(-4,3,4);scene.add(edge);
+const sky=new T.Mesh(new T.SphereGeometry(161,36,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{dark:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;uniform float dark;void main(){vec3 d=normalize(ray);float h=smoothstep(.015,.43,d.y);vec3 c=mix(vec3(1.18,.49,.214),vec3(.058,.115,.30),h);c+=vec3(2.,.86,.35)*pow(max(0.,dot(d,normalize(vec3(.3,.165,1.)))),38.);gl_FragColor=vec4(mix(c,mix(vec3(.045,.094,.21),vec3(.003,.008,.034),h),dark),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}));
+scene.add(sky);sun.shadow.normalBias=.005;
+const ribbon=document.createElement('canvas');ribbon.width=1024;ribbon.height=96;
+const ink=ribbon.getContext('2d');ink.fillStyle='#102239';ink.fillRect(0,0,1024,96);ink.font='italic 900 55px sans-serif';
+for(let i of [0,512]){ink.fillStyle='#ff9843';ink.fillRect(i+5,13,12,70);ink.fillText('RISE',i+324,68);ink.fillStyle='white';ink.fillText('CRICKET',i+44,68)}
+ad.map=new T.CanvasTexture(ribbon);ad.map.wrapS=T.RepeatWrapping;ad.map.repeat.x=-18;ad.map.colorSpace=T.SRGBColorSpace;ad.color.set(0xffffff);
+
 function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientHeight;if(w<2||h<2)return false;let now=performance.now(),live=['delivery','aim','bowled','fielding','flight','waiting'].includes(f.state)&&!f.paused;
  if(live&&lastFrame){let dt=now-lastFrame;if(dt<90){avg=avg*.94+dt*.06;if(preset==='auto'&&++count%100===0){let prev=quality;if(avg>29){quality=Math.max(.85,quality-.15);goodWindows=0;}else if(avg<19){if(++goodWindows>=3){quality=Math.min(1.5,quality+.1);goodWindows=0;}}else goodWindows=0;if(prev!==quality){renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));sizeW=0;}crowd.count=quality<1.01?1200:quality<1.3?2100:3000;renderer.shadowMap.enabled=quality>=1.08;}}}lastFrame=live?now:0;
  if(w!==sizeW||h!==sizeH){sizeW=w;sizeH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
- if(f.night!==lastNight){lastNight=f.night;scene.background.set(f.night?'#14243c':'#8eb8d1');scene.fog.color.copy(scene.background);sun.intensity=f.night?1.3:3.1;light.intensity=f.night?1.15:1.55;fill.intensity=f.night?2.2:.55;renderer.toneMappingExposure=f.night?1.3:1.17;}
+ if(f.night!==lastNight){lastNight=f.night;glowMaterial.opacity=f.night?.92:.36;sky.material.uniforms.dark.value=f.night?1:0;edge.color.set(f.night?'#82baff':'#ffac6e');lamp.emissive.set(f.night?'#fff6db':'#ffca94');lamp.emissiveIntensity=f.night?4:1.35;scene.background.set(f.night?'#14243c':'#8eb8d1');scene.fog.color.copy(scene.background);sun.intensity=f.night?1.3:3.1;light.intensity=f.night?1.15:1.55;fill.intensity=f.night?2.2:.55;renderer.toneMappingExposure=f.night?1.3:1.17;}
  arena.visible=!f.localGround;local.visible=f.localGround;cloth.color.set(f.innings==='bat'?(f.colour||'#174b63'):'#8c2529');other.color.set(f.innings==='bat'?'#8c2529':(f.colour||'#174b63'));
  if(f.cast){batter.identity(f.cast[0]);partner.identity(f.cast[1]);bowler.identity(f.cast[2]);}
  const batting=f.innings==='bat',kit=f.kit||['#174b63','#e7c084','#153952'];
@@ -162,18 +181,22 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  // Uniform materials are shared; swap colours according to the active innings.
  let p=f.progress,swing=f.swing;renderDirection=f.aim||1;activeClip=f.motionClip||window.CricketMotion?.choose(f.shotStyle,f.aim,f.deliveryType)||'straight-drive';activeReady=f.state==='delivery'?Math.min(1,p/.73):0;activeDelivery=f.deliveryType;
  let running=f.state==='flight'&&f.runAnimation>0,run=f.runAnimation||0,crossing=run*(f.runCount||1),travel=1-Math.abs((crossing%2)-1),batZ=running?.4+travel*19:.4,nonZ=running?19.4-travel*19:19.4;place(batter,-.56+(f.aim||0)*.11,batZ,0,running&&run>.22?'run-bat':'bat',running?run:swing);let savedReady=activeReady;activeReady=0;place(partner,-1.66,nonZ,Math.PI,running?'run-bat':'bat',running?run:0);activeReady=savedReady;
+ if(pro){
+  if(!ready&&(!live||f.state==='waiting'||f.state==='aim'||f.progress<.16))ready=true;
+  if(ready)try{pro.show(f,travel,batZ);batter.root.visible=false;canvas.dataset.player='pro'}catch(e){pro.hide();batter.root.visible=true;ready=false;pro=null;canvas.dataset.player='fallback';console.warn('Standard rig restored',e)}
+ }
  let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.25-Math.min(1,p*2)*1.35:f.state==='waiting'?29-8.75*(f.runup||0):23;place(bowler,.35,bz,Math.PI,f.celebrate?'celebrate':moving?'bowl':f.state==='waiting'?'run':'stand',f.celebrate?f.celebrate:moving?p:f.runup||0);
  place(keeper,0,-1.55,0,'keeper',0);place(ump,1.97,21.4,Math.PI,'stand',0);
  const spots=window.CricketPhysics?.fieldSpots(f.fieldLayout)||[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
  fields.forEach((r,i)=>{let [x,z]=spots[i];let c=f.chase;if(['flight','fielding'].includes(f.state)&&c?.i===i){place(r,c.x,c.z,c.heading,c.action,c.t);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
  ball.visible=!!f.ball;if(f.ball){ball.position.set(...f.ball);ball.rotation.x=p*22;ball.rotation.z=p*7;}
- let positions=[[1.65,2.02,-5.25],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[.22,.52,10],[0,.8,14],[0,.9,6]];
+ let positions=[[1.46,1.86,-3.93],[13.8,7.7,-12],[2.5,3.1,29]],targets=[[.07,.60,8],[0,.8,14],[0,.9,6]];
  let desired=cameraGoal.set(...positions[f.cam]),focus=focusGoal.set(...targets[f.cam]);if(f.cam===1&&f.ball&&['flight','fielding'].includes(f.state)){focus.set(f.ball[0]*.65,Math.max(.7,f.ball[1]*.6),f.ball[2]*.73+3);desired.set(f.ball[0]*.25+13,8.5+Math.min(7,Math.abs(f.ball[2])*.16),f.ball[2]*.37-12);}let a=first?1:1-Math.exp(-Math.min(65,Math.max(1,now-(render.last||now)))/107);render.last=now;camera.position.lerp(desired,a);look.lerp(focus,a);camera.lookAt(look);first=false;
  renderer.render(scene,camera);canvas.style.display='block';el.style.visibility='hidden';return true
 }
 function fallback(){canvas.style.display='none';el.style.visibility='visible'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;fallback();window.Cricket3DStatus='Software fallback';});canvas.addEventListener('webglcontextrestored',()=>{active=true;window.Cricket3DStatus='WebGL 3D'});
-window.Cricket3DEngine={render, fallback, configure, get stats(){return {fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
+window.Cricket3DEngine={render, fallback, configure, get stats(){return {striker:ready,fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
 window.Cricket3DStatus='WebGL 3D';
 }
 init();
