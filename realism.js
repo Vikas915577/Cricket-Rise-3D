@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {playerProfile} from './athlete/appearance.js?v=real30a';
 function init(){
 const el=document.getElementById('canvas'), wrap=el.parentElement;
 const canvas=document.createElement('canvas');canvas.id='realismCanvas';canvas.setAttribute('aria-label','3D rendered stadium');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none';wrap.insertBefore(canvas,el.nextSibling);
@@ -104,9 +105,9 @@ function rig(isBatter=false,team='blue',role='field'){
  function identity(person){
  personData=person||personData;person=personData;
  const key=[person.id,person.name,person.number].join('|');if(key===stamp)return;stamp=key;
- const a=window.CricketMotion.athlete(person.id);
- root.scale.set(a.width,a.height,a.width);skin.color.set(a.skin);crown.scale.y=.041+.015*a.hair;beard.visible=a.beard;
- head.scale.set(.96+.024*a.hair,1.03-.014*a.hair,1);
+ const a=window.CricketMotion.athlete(Number(person.id)||0);
+ const look=playerProfile(person);root.scale.set(...look.scale);skin.color.setRGB(...look.skin);crown.scale.y=.050+.038*look.hair[0];beard.visible=['full','boxed','goatee'].includes(look.beard);
+ head.scale.set(1+look.face[1]*.12,1+look.face[2]*.11,1);
  if(ink.clearRect){ink.clearRect(0,0,256,192);ink.fillStyle='#fff4dd';ink.textAlign='center';ink.font='bold 35px sans-serif';ink.fillText((person.name||'').split(' ').pop().toUpperCase(),128,36,246);ink.font='bold 148px sans-serif';ink.fillText(String(person.number??(a.id%99+1)).padStart(2,'0'),128,175,235);badge.material.map.needsUpdate=true;}
  }
  identity({id:(id*19+7)%120,number:12+id});badge.visible=role!=='umpire';
@@ -179,11 +180,11 @@ function place(r,x,z,rot,kind,t){r.root.position.set(x,.075,z);
 let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high',goodWindows=0;
  function configure(q){preset=q;quality=q==='low'?1:q==='high'?1.8:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality));renderer.shadowMap.enabled=q!=='low';crowd.count=q==='low'?1200:3000;sizeW=0;avg=16.7;lastFrame=0;count=0;goodWindows=0;}
  configure('auto');
-let pro=null,ready=false,fieldFactory=null;
+let pro=null,partnerPro=null,partnerLoading=false,ready=false,fieldFactory=null;
 const fieldActors=[keeper,bowler,...fields,ump];
-if(typeof DecompressionStream==='function')import('./athlete/field.js?v=real20').then(m=>m.createFieldFactory()).then(f=>{fieldFactory=f;canvas.dataset.field='ready'}).catch(e=>console.warn('Standard field model retained',e));
+if(typeof DecompressionStream==='function')import('./athlete/field.js?v=real30a').then(m=>m.createFieldFactory()).then(f=>{fieldFactory=f;canvas.dataset.field='ready'}).catch(e=>console.warn('Standard field model retained',e));
 if(typeof DecompressionStream==='function'){
- import('./athlete/striker.js?v=real20').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
+ import('./athlete/striker.js?v=real30a').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
 }
 const edge=new T.DirectionalLight(0xffb37a,1.35);edge.position.set(-4,3,4);scene.add(edge);
 const sky=new T.Mesh(new T.SphereGeometry(161,36,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{dark:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;uniform float dark;void main(){vec3 d=normalize(ray);float h=smoothstep(.015,.43,d.y);vec3 c=mix(vec3(1.18,.49,.214),vec3(.058,.115,.30),h);c+=vec3(2.,.86,.35)*pow(max(0.,dot(d,normalize(vec3(.3,.165,1.)))),38.);gl_FragColor=vec4(mix(c,mix(vec3(.045,.094,.21),vec3(.003,.008,.034),h),dark),1.);
@@ -201,13 +202,20 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  if(w!==sizeW||h!==sizeH){sizeW=w;sizeH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  if(f.night!==lastNight){lastNight=f.night;glowMaterial.opacity=f.night?.92:.36;sky.material.uniforms.dark.value=f.night?1:0;edge.color.set(f.night?'#82baff':'#ffac6e');lamp.emissive.set(f.night?'#fff6db':'#ffca94');lamp.emissiveIntensity=f.night?4:1.35;scene.background.set(f.night?'#14243c':'#8eb8d1');scene.fog.color.copy(scene.background);sun.intensity=f.night?1.3:3.1;light.intensity=f.night?1.15:1.55;fill.intensity=f.night?2.2:.55;renderer.toneMappingExposure=f.night?1.3:1.17;}
  arena.visible=!f.localGround;local.visible=f.localGround;cloth.color.set(f.innings==='bat'?(f.colour||'#174b63'):'#8c2529');other.color.set(f.innings==='bat'?'#8c2529':(f.colour||'#174b63'));
- if(f.cast){batter.identity(f.cast[0]);partner.identity(f.cast[1]);bowler.identity(f.cast[2]);}
+ if(f.cast){batter.identity(f.cast[0]);partner.identity(f.cast[1]);bowler.identity(f.cast[2]);if(f.cast[3])keeper.identity(f.cast[3]);fields.forEach((r,i)=>{if(f.cast[i+4])r.identity(f.cast[i+4])});}
  const batting=f.innings==='bat',kit=f.kit||['#174b63','#e7c084','#153952'];
  trousersBlue.color.set(batting?kit[2]:'#41232e');trousersRed.color.set(batting?'#41232e':kit[2]);
  homeTrim.color.set(batting?kit[1]:'#ebbd87');awayTrim.color.set(batting?'#ebbd87':kit[1]);
  // Uniform materials are shared; swap colours according to the active innings.
  let p=f.progress,swing=f.swing;renderDirection=f.aim||1;activeClip=f.motionClip||window.CricketMotion?.choose(f.shotStyle,f.aim,f.deliveryType)||'straight-drive';activeReady=f.state==='delivery'?Math.min(1,p/.73):0;activeDelivery=f.deliveryType;
  let running=f.state==='flight'&&f.runAnimation>0,run=f.runAnimation||0,crossing=run*(f.runCount||1),travel=1-Math.abs((crossing%2)-1),batZ=running?.4+travel*19:.4,nonZ=running?19.4-travel*19:19.4;place(batter,-.56+(f.aim||0)*.11,batZ,0,running&&run>.22?'run-bat':'bat',running?run:swing);let savedReady=activeReady;activeReady=0;place(partner,-1.66,nonZ,Math.PI,running?'run-bat':'bat',running?run:0);activeReady=savedReady;
+ // Reuse the full-detail batting model for the non-striker when the camera is close.
+ const partyNear=partner.root.position.distanceToSquared(camera.position)<160&&preset!=='low'&&quality>1.02;
+ if(partyNear&&pro&&!partnerPro&&!partnerLoading){
+  partnerLoading=true;import('./athlete/striker.js?v=real30a').then(m=>m.createStriker(scene)).then(m=>{partnerPro=m}).catch(e=>console.warn('Non-striker standard mesh retained',e));
+ }
+ if(partyNear&&partnerPro){try{partnerPro.standby(f,-1.66,nonZ,Math.PI,running);partner.root.visible=false;}catch(e){partnerPro.hide();partner.root.visible=true;partnerPro=null}}
+ else{partnerPro?.hide();partner.root.visible=true}
  if(pro){
   if(!ready&&(!live||f.state==='waiting'||f.state==='aim'||f.progress<.16))ready=true;
   if(ready)try{pro.show(f,travel,batZ);batter.root.visible=false;canvas.dataset.player='pro'}catch(e){pro.hide();batter.root.visible=true;ready=false;pro=null;canvas.dataset.player='fallback';console.warn('Standard rig restored',e)}
@@ -230,7 +238,7 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
 }
 function fallback(){canvas.style.display='none';el.style.visibility='visible'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;fallback();window.Cricket3DStatus='Software fallback';});canvas.addEventListener('webglcontextrestored',()=>{active=true;window.Cricket3DStatus='WebGL 3D'});
-window.Cricket3DEngine={render, fallback, configure, get stats(){return {striker:ready,shots:pro?.shotCount||0,fieldPlayers:fieldActors.filter(r=>r.human?.model.visible).length,fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
+window.Cricket3DEngine={render, fallback, configure, get stats(){return {striker:ready,playerProfiles:20,shots:pro?.shotCount||0,fieldPlayers:fieldActors.filter(r=>r.human?.model.visible).length,fps:Math.round(1000/avg),pixelRatio:renderer.getPixelRatio(),preset,crowd:crowd.count,shadows:renderer.shadowMap.enabled}}};
 window.Cricket3DStatus='WebGL 3D';
 }
 init();

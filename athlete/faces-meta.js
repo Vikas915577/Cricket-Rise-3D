@@ -1,0 +1,1 @@
+export const grid={"shape":[21,29,27],"min":[-0.12,1.48,-0.12],"max":[0.12,1.92,0.21],"names":["jaw","faceWidth","faceLength","cheek","cheekbone","noseWidth","noseBridge","chin","mouth","age","brow","forehead"]};

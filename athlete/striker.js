@@ -1,15 +1,20 @@
 // Match model sources, credits and licenses: ./source.zip
 import * as T from '../vendor/three.module.min.js';
 import {GLTFLoader} from './loader.js';
+import {loadAppearance,createAppearance,playerProfile} from './appearance.js?v=real30a';
 import {joints as shotJoints, shots} from './shots.js';
 const requestShots=()=>fetch(new URL('shots.bin',import.meta.url)).then(r=>{if(!r.ok)throw Error('Motion data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(b=>new Int16Array(b));
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-export async function createStriker(scene){
+let shared;
+const loadShared=()=>shared||=(async()=>{
  const response=await fetch(new URL('arjun.bin',import.meta.url));
  if(!response.ok)throw Error('Striker data unavailable');
- const binary=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- const shotData=await requestShots().catch(()=>null);
+ const [binary,shotData,faceData]=await Promise.all([new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),requestShots().catch(()=>null),loadAppearance().catch(()=>null)]);
+ return {binary,shotData,faceData};
+})();
+export async function createStriker(scene){
+ const {binary,shotData,faceData}=await loadShared();
  const {scene:model,animations}=await new GLTFLoader().parseAsync(binary,'');
  const mixer=new T.AnimationMixer(model),clips=new Map(animations.map(a=>[a.name,mixer.clipAction(a)]));
  let current,signature='',line=0,age=0,lastClock=0;
@@ -41,6 +46,7 @@ export async function createStriker(scene){
  for(const k of ['Midnight','Saffron','Ink'])if(materials[k]){materials[k].bumpMap=weave;materials[k].bumpScale=.004;materials[k].roughness=.83}
 
  if(!shirt||!bat||clips.size<3)throw Error('Missing batting rig');
+ const appearance=createAppearance(model,faceData,{batting:true});
  const c=document.createElement('canvas');c.width=256;c.height=224;
  const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const back=new T.Mesh(new T.PlaneGeometry(.24,.205),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
@@ -54,11 +60,9 @@ export async function createStriker(scene){
   let person=f.cast?.[0]||{},kit=f.innings==='bat'?f.kit||['#153355','#ff9431','#101f38']:['#942b32','#ffce85','#461b28'];
   const name=String(person.name||'RISE').trim().split(/\s+/).pop().toUpperCase(),number=String(person.number??person.id??18).slice(-2);
   let sig=[...kit,name,number,person.id].join();if(sig===signature)return;signature=sig;
-  for(let [m,i] of [['Midnight',0],['Saffron',1],['Ink',2]])materials[m]?.color.set(kit[i]);
-  const ident=globalThis.CricketMotion?.athlete(person.id??18);if(ident){
-   model.scale.set(.96+(ident.width-.9)*.38,.95+(ident.height-.9)*.46,.96+(ident.width-.9)*.38);
-   materials.Body?.color.set(ident.skin).lerp(new T.Color('#ffffff'),.63);
-  }
+  const ident=appearance.set(person,kit);
+  // Root-scale follows real athlete stature, limited for the fixed cricket rig.
+  model.scale.set(ident.width,ident.height/1.86,ident.width);
   ctx.clearRect(0,0,256,224);ctx.fillStyle='#fff5db';ctx.textAlign='center';ctx.font='bold 40px sans-serif';ctx.fillText(name,128,43,245);ctx.font='bold 164px sans-serif';ctx.fillText(number,128,191,223);tex.needsUpdate=true;
  }
  const qa=new T.Quaternion(),qb=new T.Quaternion();
@@ -109,7 +113,7 @@ export async function createStriker(scene){
   model.position.set(.474+line,.048,.22);model.rotation.y=-Math.PI/2;
   if(weight){
    const blade=baked?shots[id].contact:[def?.464:.553,def?.215:.304,def?.473:.494];
-   const change=new T.Vector3(contact[2]-.22-blade[0],clamp(contact[1]-.048-blade[1],-.17,.34),.474+line-contact[0]-blade[2]).clampLength(0,.31).multiplyScalar(weight);
+   const change=new T.Vector3((contact[2]-.22)/model.scale.x-blade[0],clamp((contact[1]-.048)/model.scale.y-blade[1],-.17,.34),(.474+line-contact[0])/model.scale.z-blade[2]).clampLength(0,.31).multiplyScalar(weight);
    // Two-bone grip correction: elbows follow the wrists without splitting hands from bat.
    remember(bat);bat.position.add(change);
    for(let side of ['R','L']){
@@ -155,5 +159,9 @@ export async function createStriker(scene){
   }
   model.visible=shadow.visible=true;shadow.position.set(model.position.x,.042,model.position.z+.04);
  }
- return {show,shotCount:shotData?Object.keys(shots).length:2,hide(){model.visible=shadow.visible=false},model}
+ function standby(f,x,z,rot,running=false){
+  show({...f,cast:[f.cast?.[1]||{}],state:running?'flight':'waiting',runAnimation:running?f.runAnimation:0,miss:true,contact:undefined},0,z);
+  model.position.set(x,.048+(running?.025:0),z);model.rotation.y=rot;shadow.position.set(x,.042,z+.04)
+ }
+ return {show,standby,appearance,shotCount:shotData?Object.keys(shots).length:2,hide(){model.visible=shadow.visible=false},model}
 }

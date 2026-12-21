@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {GLTFLoader} from './loader.js';
 import {rest} from './field-rest.js';
+import {loadAppearance,createAppearance} from './appearance.js?v=real30a';
 const V=(a)=>new T.Vector3(...a);
 const base=Object.fromEntries(Object.entries(rest).map(([k,a])=>[k,V(a)]));
 const tmp=new T.Vector3(),tmp2=new T.Vector3(),inv=new T.Matrix4(),iq=new T.Quaternion(),q=new T.Quaternion();
@@ -28,7 +29,7 @@ function cloneSkeleton(original){
  return copy;
 }
 export async function createFieldFactory(){
- const original=await load();
+ const [original,faceData]=await Promise.all([load(),loadAppearance().catch(()=>null)]);
  return function make(r){
   const oldMeshes=[];r.root.traverse(o=>{if(o.isMesh)oldMeshes.push(o)});
   const oldVisibility=new Map(oldMeshes.map(o=>[o,o.visible]));
@@ -38,6 +39,29 @@ export async function createFieldFactory(){
    if(o.isBone)bone[o.name]=o;
    if(o.isMesh){const k=o.material.name;mats[k]=o.material;if(/beard|moustache/i.test(k))beards.push(o)}
   });
+  const appearance=createAppearance(model,faceData);
+  const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=224;
+  const ink=labelCanvas.getContext('2d'),labelMap=new T.CanvasTexture(labelCanvas);labelMap.colorSpace=T.SRGBColorSpace;
+  const shirtLabel=new T.Mesh(new T.PlaneGeometry(.22,.205),new T.MeshBasicMaterial({map:labelMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+  shirtLabel.rotation.y=Math.PI;shirtLabel.position.set(0,.18,-.129);bone.Thorax.add(shirtLabel);shirtLabel.visible=r.role!=='umpire';
+  // Team-coloured cap with a curved bill; keeper equipment has layered padding.
+  let cap,gloveMat=new T.MeshStandardMaterial({color:'#dedbd0',roughness:.8}),gripMat=new T.MeshStandardMaterial({color:'#222933',roughness:.86});
+  if(r.role!=='bowler'&&r.role!=='umpire'){
+   const capMat=new T.MeshStandardMaterial({color:r.shirt.color.clone(),roughness:.84});
+   cap=new T.Group();cap.position.set(0,.212,.025);bone.Head.add(cap);
+   const crown=new T.Mesh(new T.SphereGeometry(.104,24,12,0,Math.PI*2,0,Math.PI*.55),capMat);crown.scale.set(1.02,.80,1.13);cap.add(crown);
+   // Low, elliptical visor with curved outer edge.
+   const bill=new T.Mesh(new T.SphereGeometry(1,24,8),capMat);bill.scale.set(.103,.012,.113);bill.position.set(0,-.003,.08);bill.rotation.x=-.12;cap.add(bill);
+   cap.userData.material=capMat;
+  }
+  if(r.role==='keeper')for(let side of ['R','L']){
+   const sign=side==='R'?-1:1,hand=bone['Wrist'+side],shin=bone['Shin'+side];
+   const glove=new T.Mesh(new T.CapsuleGeometry(.063,.075,4,12),gloveMat);
+   glove.position.set(sign*.034,-.055,.05);glove.rotation.z=sign*.48;hand.add(glove);
+   for(let i=0;i<3;i++){let pad=new T.Mesh(new T.BoxGeometry(.09,.022,.05),gripMat);pad.position.set(sign*.034,-.092+i*.035,.098);pad.rotation.z=sign*.48;hand.add(pad);}
+   const legpad=new T.Mesh(new T.CapsuleGeometry(.085,.23,5,12),gloveMat);legpad.position.set(0,-.18,.073);legpad.scale.z=.64;shin.add(legpad);
+   for(let j=-1;j<2;j++){let rib=new T.Mesh(new T.CapsuleGeometry(.018,.26,3,8),gloveMat);rib.position.set(j*.047,-.18,.126);shin.add(rib);}
+  }
   let visible=false,signature='';
   function restore(){
    if(!visible)return;
@@ -72,11 +96,14 @@ export async function createFieldFactory(){
     let end=segment(knee,foot,k,direction(l.knee,l.foot));
     bone[foot].position.copy(end);bone[foot].quaternion.copy(rotation(l.foot));
    }
-   const id=r.person||{},traits=globalThis.CricketMotion?.athlete(id.id||0),key=[r.shirt.color.getHex(),r.trousers.color.getHex(),r.trim.color.getHex(),id.id].join('|');
-   if(signature!==key){signature=key;mats.Midnight?.color.copy(r.shirt.color);mats.Saffron?.color.copy(r.trim.color);mats.Ink?.color.copy(r.trousers.color);
-    if(traits){mats.Body?.color.set(traits.skin).lerp(new T.Color('#fff'),.58);for(const m of beards)m.visible=traits.beard}
+   const id=r.person||{},key=[r.shirt.color.getHex(),r.trousers.color.getHex(),r.trim.color.getHex(),id.id,id.name].join('|');
+   if(signature!==key){
+    signature=key;appearance.set(id,[r.shirt.color,r.trim.color,r.trousers.color]);
+    if(cap)cap.userData.material.color.copy(r.shirt.color);
+    const surname=String(id.name||'RISE').split(/\s+/).pop().toUpperCase();
+    ink.clearRect(0,0,256,224);ink.fillStyle='#fff6e4';ink.textAlign='center';ink.font='bold 38px sans-serif';ink.fillText(surname,128,42,248);ink.font='bold 162px sans-serif';ink.fillText(String(id.number??(Math.abs(Number(id.id)||0)%99+1)).slice(-2),128,190,235);labelMap.needsUpdate=true;
    }
   }
-  return {update,restore,model};
+  return {update,restore,model,appearance};
  }
 }
