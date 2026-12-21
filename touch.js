@@ -31,7 +31,19 @@ function placement(line,length,type,pace,accuracy,random=Math.random){
  return {kind:length==='short'?'Short ball':length==='full'||length==='yorker'?'Full delivery':spin?'Spin':swing?'Swing':'Good length',
  line:ln.value+(random()-.5)*2.45*error,land,bounce:l.bounce,speed,seam:(spin?.55:swing?.46:.12)*(ln.value<0?-1:1),label:l.label+' · '+ln.label};
 }
+function precisePlacement(target,type,pace,accuracy,variation,stamina=100,random=Math.random){
+ const x=clamp(target.x,-1,1),y=clamp(target.y,0,1),length=y<.20?'short':y<.50?'good':y<.78?'full':'yorker';
+ let d=placement(x<-.28?'off':x>.28?'leg':'middle',length,type,pace,accuracy,random);
+ let fatigue=(100-clamp(stamina,0,100))/100,error=1-clamp(accuracy,0,1);
+ d.line=x*1.12+(random()-.5)*(1.65*error+fatigue*.35);
+ d.land=clamp(11.6-y*10.15+(random()-.5)*(2.8*error+fatigue),1.15,12.4);
+ d.speed=Math.round(d.speed-fatigue*(type==='spin'?5:13));
+ let v=Number(variation)||0;d.seam=(type==='spin'?.8:type==='swing'?.61:.19)*clamp(v,-1,1);
+ d.overstep=accuracy<.15&&random()<.34;
+ d.label=(lengths[length].label)+' · '+(x<-.28?'Outside off':x>.28?'Leg side':'Stumps');
+ return d;
+}
 function windowForRun(safeRuns,traceDuration){return {safe:clamp(safeRuns,1,3),deadline:Math.max(1550,Math.min(4900,traceDuration*1100+900)),crossing:760};}
 function runOutcome(completed,safe,dived,random=Math.random){if(completed<=safe)return {runs:completed,w:false};return random()<(dived?.22:.68)?{runs:completed-1,w:true}:{runs:completed,w:false}}
-g.CricketTouch={gesture,joystick,placement,windowForRun,runOutcome,directions,lengths,lines};
+g.CricketTouch={gesture,joystick,placement,precisePlacement,windowForRun,runOutcome,directions,lengths,lines};
 })(globalThis);
