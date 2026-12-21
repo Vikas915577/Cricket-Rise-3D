@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {applyDriver,walkCycle,sampleBowling,fieldAction,smooth,clamp,blendAction} from './athlete/action-motion.js?v=real30b';
 import {playerProfile} from './athlete/appearance.js?v=real30a';
 function init(){
 const el=document.getElementById('canvas'), wrap=el.parentElement;
@@ -146,7 +147,16 @@ function setArm(a,target,side){
  const second=tmpD.copy(target).sub(elbow).normalize().applyQuaternion(a.shoulder.quaternion.clone().invert());a.elbow.quaternion.setFromUnitVectors(down,second);
 }
 let activeClip='straight-drive',activeReady=0,activeDelivery='Good length',activeField='catch',activeFrame=0;
-function pose(r,kind,t,dir=1){
+function pose(r,kind,t,dir=1,data=null){
+ if(kind!=='bat'){
+  applyDriver(r,data||fieldAction(kind,t));
+  if(kind==='stand'){r.head.rotation.y=Math.sin(activeFrame*.0006+r.root.position.z)*.075;r.body.rotation.z=Math.sin(activeFrame*.0014+r.root.position.x)*.012}
+  if(kind==='run-bat'&&r.bat){
+   r.bat.position.set(-.11,-.09,.26);r.bat.rotation.set(-1.28,0,-.25);
+   for(let i=0;i<2;i++){let target=new T.Vector3(0,i?.045:.135,0).applyQuaternion(r.bat.quaternion).add(r.bat.position);setArm(r.arms[i],target,i?1:-1)}
+  }
+  return;
+ }
  t=Math.max(0,Math.min(1,t||0));let run=kind==='run'||kind==='bowl'||kind==='run-bat',phase=t*18,step=run?Math.sin(phase)*.72:0;
  r.body.position.set(0,1.15+(run?Math.abs(Math.sin(phase))*.045:0),0);r.body.rotation.set(run?.20:0,0,0);r.head.rotation.set(0,0,0);
  for(let i=0;i<2;i++){let sign=i?1:-1,a=r.arms[i],l=r.legs[i];a.shoulder.rotation.set(run?sign*step:0,0,sign*.13);a.elbow.rotation.set(run?-.95:-.12,0,0);l.hip.position.set(sign*.116,.87,0);l.hip.rotation.set(sign*step,0,0);l.knee.rotation.set(run?Math.max(0,-sign*step)*1.15:0,0,0);l.foot.rotation.set(run?-step*.15:0,0,0);}
@@ -163,18 +173,22 @@ function pose(r,kind,t,dir=1){
   const gripBase=new T.Vector3(0,.045,0).applyQuaternion(r.bat.quaternion).add(r.bat.position),gripTop=new T.Vector3(0,.135,0).applyQuaternion(r.bat.quaternion).add(r.bat.position);
   setArm(r.arms[1],gripBase,1);setArm(r.arms[0],gripTop,-1);
  }
- if(kind==='keeper'||kind==='catch'||kind==='throw'||kind==='dive'){let k=kind==='keeper'?.75:Math.sin(t*Math.PI);r.body.position.y-=kind==='dive'?.46:.20*k;r.body.rotation.x=kind==='dive'?1.10:.28*k;for(let l of r.legs){l.hip.position.y-=.12*k;l.hip.rotation.x=-.55*k;l.knee.rotation.x=1.05*k;}for(let a of r.arms){a.shoulder.rotation.x=kind==='catch'?-1.65-1.12*k:kind==='dive'?-1.72:-.65*k;a.elbow.rotation.x=kind==='throw'?-1.10:-.4*k;}if(kind==='throw'){r.arms[1].shoulder.rotation.x=-.5-2.1*k;r.body.rotation.y=-.8*k;}if(kind==='dive')r.root.rotation.z=-dir*.65*k;}
- if(kind==='bowl'){
- let spin=activeDelivery==='Spin',release=Math.min(1,t/.78);r.arms[1].shoulder.rotation.x=spin?-.7-2.5*release:-(Math.PI*2*release);r.arms[1].elbow.rotation.x=spin?-.28:-.06;r.arms[0].shoulder.rotation.x=-1.35*Math.sin(t*Math.PI);r.body.rotation.z=.20*Math.sin(t*Math.PI);r.body.rotation.y=-.55*Math.sin(t*Math.PI);r.body.position.y+=.10*Math.sin(Math.PI*Math.min(1,t/.45));r.legs[0].hip.rotation.x=-.62*Math.sin(t*Math.PI);r.legs[0].knee.rotation.x=.25;
- }
- if(kind==='stand'){let sway=Math.sin(performance.now()*.0015+r.root.position.x*.13)*.018;r.body.rotation.z=sway;r.head.rotation.y=Math.sin(performance.now()*.00065+r.root.position.z)*.06;for(let i=0;i<2;i++){r.legs[i].hip.rotation.z=(i?1:-1)*.055;r.arms[i].elbow.rotation.x=-.16}}
- if(kind==='bowl'&&t>.55){let follow=Math.sin(Math.PI*Math.min(1,(t-.55)/.45));r.body.rotation.x+=.30*follow;r.legs[1].hip.rotation.x+=.62*follow;r.legs[1].knee.rotation.x+=.54*follow;}
- if(kind==='celebrate'){let k=Math.sin(t*Math.PI);for(let a of r.arms){a.shoulder.rotation.x=-2.55*k;a.elbow.rotation.x=-.35;}r.body.position.y+=.06*k;}
+
 }
-function place(r,x,z,rot,kind,t){r.root.position.set(x,.075,z);
+function place(r,x,z,rot,kind,t,data=null){r.root.position.set(x,.075,z);
  let near=(x-camera.position.x)**2+(z-camera.position.z)**2<(preset==='low'?144:400);
  if(r.near!==near){r.near=near;for(const detail of r.fine)detail.visible=near;}
- r.root.rotation.set(0,rot,0);pose(r,kind,t,renderDirection);
+ r.root.rotation.set(0,rot,0);
+ if(kind!=='bat'){
+  const next=data||fieldAction(kind,t),old=r.lastPose;
+  if(old&&r.action!==kind){r.poseFrom=old;r.poseSince=activeFrame}
+  // Preserve the precise release pose; blend only transitions into other actions.
+  if(kind==='bowl')r.poseFrom=null;
+  if(r.poseFrom){const k=clamp((activeFrame-r.poseSince)/145);data=blendAction(r.poseFrom,next,k);if(k===1)r.poseFrom=null}
+  else data=next;
+  r.lastPose=data;
+ }else{r.lastPose=null;r.poseFrom=null}
+ pose(r,kind,t,renderDirection,data);
  r.action=kind;
 }
 let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=true,lastNight=null,renderDirection=1,preset='auto',shadowPreset='high',goodWindows=0;
@@ -182,9 +196,9 @@ let sizeW=0,sizeH=0,lastFrame=0,avg=16.7,count=0,quality=1.65,active=true,first=
  configure('auto');
 let pro=null,partnerPro=null,partnerLoading=false,ready=false,fieldFactory=null;
 const fieldActors=[keeper,bowler,...fields,ump];
-if(typeof DecompressionStream==='function')import('./athlete/field.js?v=real30a').then(m=>m.createFieldFactory()).then(f=>{fieldFactory=f;canvas.dataset.field='ready'}).catch(e=>console.warn('Standard field model retained',e));
+if(typeof DecompressionStream==='function')import('./athlete/field.js?v=real30b').then(m=>m.createFieldFactory()).then(f=>{fieldFactory=f;canvas.dataset.field='ready'}).catch(e=>console.warn('Standard field model retained',e));
 if(typeof DecompressionStream==='function'){
- import('./athlete/striker.js?v=real30a').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
+ import('./athlete/striker.js?v=real30b').then(m=>m.createStriker(scene)).then(asset=>{pro=asset;canvas.dataset.player='loaded'}).catch(e=>{canvas.dataset.player='fallback';console.warn('Standard player active',e)});
 }
 const edge=new T.DirectionalLight(0xffb37a,1.35);edge.position.set(-4,3,4);scene.add(edge);
 const sky=new T.Mesh(new T.SphereGeometry(161,36,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{dark:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;uniform float dark;void main(){vec3 d=normalize(ray);float h=smoothstep(.015,.43,d.y);vec3 c=mix(vec3(1.18,.49,.214),vec3(.058,.115,.30),h);c+=vec3(2.,.86,.35)*pow(max(0.,dot(d,normalize(vec3(.3,.165,1.)))),38.);gl_FragColor=vec4(mix(c,mix(vec3(.045,.094,.21),vec3(.003,.008,.034),h),dark),1.);
@@ -207,26 +221,50 @@ function render(f){if(!active)return false;let w=wrap.clientWidth,h=wrap.clientH
  trousersBlue.color.set(batting?kit[2]:'#41232e');trousersRed.color.set(batting?'#41232e':kit[2]);
  homeTrim.color.set(batting?kit[1]:'#ebbd87');awayTrim.color.set(batting?'#ebbd87':kit[1]);
  // Uniform materials are shared; swap colours according to the active innings.
- let p=f.progress,swing=f.swing;renderDirection=f.aim||1;activeClip=f.motionClip||window.CricketMotion?.choose(f.shotStyle,f.aim,f.deliveryType)||'straight-drive';activeReady=f.state==='delivery'?Math.min(1,p/.73):0;activeDelivery=f.deliveryType;
- let running=f.state==='flight'&&f.runAnimation>0,run=f.runAnimation||0,crossing=run*(f.runCount||1),travel=1-Math.abs((crossing%2)-1),batZ=running?.4+travel*19:.4,nonZ=running?19.4-travel*19:19.4;place(batter,-.56+(f.aim||0)*.11,batZ,0,running&&run>.22?'run-bat':'bat',running?run:swing);let savedReady=activeReady;activeReady=0;place(partner,-1.66,nonZ,Math.PI,running?'run-bat':'bat',running?run:0);activeReady=savedReady;
+ let p=f.progress,swing=f.swing;renderDirection=f.aim||1;activeClip=f.motionClip||window.CricketMotion?.choose(f.shotStyle,f.aim,f.deliveryType)||'straight-drive';activeReady=f.state==='delivery'?Math.min(1,p/.73):0;activeDelivery=f.deliveryType;activeFrame=f.clock||0;
+ let running=f.state==='flight'&&f.runAnimation>0,run=f.runAnimation||0,crossing=run*(f.runCount||1),travel=1-Math.abs((crossing%2)-1),batZ=running?.4+travel*19:.4,nonZ=running?19.4-travel*19:19.4;
+ const direction=Math.floor(Math.max(0,crossing-.0001))%2?Math.PI:0,stop=running?smooth(((crossing%1||1)-.86)/.14):0,runData=running?walkCycle(crossing*19,1,stop,true):null;
+ place(batter,running?.66:-.56+(f.aim||0)*.11,batZ,running?direction:0,running?'run-bat':'bat',running?run:swing,runData);
+ let savedReady=activeReady;activeReady=0;
+ place(partner,-1.66,nonZ,running?direction+Math.PI:Math.PI,running?'run-bat':'bat',running?run:0,runData);activeReady=savedReady;
  // Reuse the full-detail batting model for the non-striker when the camera is close.
  const partyNear=partner.root.position.distanceToSquared(camera.position)<160&&preset!=='low'&&quality>1.02;
  if(partyNear&&pro&&!partnerPro&&!partnerLoading){
-  partnerLoading=true;import('./athlete/striker.js?v=real30a').then(m=>m.createStriker(scene)).then(m=>{partnerPro=m}).catch(e=>console.warn('Non-striker standard mesh retained',e));
+  partnerLoading=true;import('./athlete/striker.js?v=real30b').then(m=>m.createStriker(scene)).then(m=>{partnerPro=m}).catch(e=>console.warn('Non-striker standard mesh retained',e));
  }
- if(partyNear&&partnerPro){try{partnerPro.standby(f,-1.66,nonZ,Math.PI,running);partner.root.visible=false;}catch(e){partnerPro.hide();partner.root.visible=true;partnerPro=null}}
+ if(partyNear&&partnerPro){try{partnerPro.standby(f,-1.66,nonZ,running?direction+Math.PI:Math.PI,running);partner.root.visible=false;}catch(e){partnerPro.hide();partner.root.visible=true;partnerPro=null}}
  else{partnerPro?.hide();partner.root.visible=true}
  if(pro){
   if(!ready&&(!live||f.state==='waiting'||f.state==='aim'||f.progress<.16))ready=true;
   if(ready)try{pro.show(f,travel,batZ);batter.root.visible=false;canvas.dataset.player='pro'}catch(e){pro.hide();batter.root.visible=true;ready=false;pro=null;canvas.dataset.player='fallback';console.warn('Standard rig restored',e)}
  }
- let moving=['delivery','bowled','aim'].includes(f.state),bz=moving?20.25-Math.min(1,p*2)*1.35:f.state==='waiting'?29-8.75*(f.runup||0):23;place(bowler,.35,bz,Math.PI,f.celebrate?'celebrate':moving?'bowl':f.state==='waiting'?'run':'stand',f.celebrate?f.celebrate:moving?p:f.runup||0);
- place(keeper,0,-1.55,0,'keeper',0);place(ump,1.97,21.4,Math.PI,'stand',0);
+ const moving=['delivery','bowled'].includes(f.state),waiting=f.state==='waiting',style=f.deliveryStyle||'fast',spin=['leg','off'].includes(style),runup=f.runup||0,left=!!f.bowlingLeft;
+ const approach=spin?3.8:8.75,mark=20.25,bz=moving?mark-1.35*smooth(p/.55):waiting?mark+approach*(1-runup):f.state==='aim'?mark:mark-1.35;
+ let action,actionData;
+ if(f.celebrate>0){action='celebrate';actionData=fieldAction(action,f.celebrate,undefined,'wicket')}
+ else if(moving){action='bowl';actionData=sampleBowling(style,.52+.48*smooth(p/.58),left)}
+ else if(f.state==='aim'){action='bowl';actionData=sampleBowling(style,.52,left)}
+ else if(waiting){action=runup>.70?'bowl':'run';actionData=runup>.70?sampleBowling(style,.52*smooth((runup-.70)/.30),left):walkCycle(runup*approach,spin?.72:1)}
+ else action='stand';
+ place(bowler,.35,bz,Math.PI,action,0,actionData);
+ const keeperTarget=f.ball&&f.ball[2]<1.5?[f.ball[0],f.ball[1]-.075,f.ball[2]+1.55]:null;
+ place(keeper,0,-1.55,0,'keeper',0,keeperTarget?fieldAction('catch',smooth((1.5-f.ball[2])/2),keeperTarget):fieldAction('keeper',0));place(ump,1.97,21.4,Math.PI,'stand',0);
  const spots=window.CricketPhysics?.fieldSpots(f.fieldLayout)||[[-15,25],[15,28],[-24,46],[24,46],[-9,50],[9,52],[-5,7],[10,12]];
- fields.forEach((r,i)=>{let [x,z]=spots[i];let c=f.chase;if(['flight','fielding'].includes(f.state)&&c?.i===i){place(r,c.x,c.z,c.heading,c.action,c.t);}else place(r,x,z,Math.atan2(-x,10-z),'stand',0)});
+ fields.forEach((r,i)=>{
+  let [x,z]=spots[i],c=f.chase;
+  if(['flight','fielding'].includes(f.state)&&c?.i===i){
+   const fraction=clamp(f.state==='fielding'?f.fieldProgress:f.flightProgress),distance=Math.hypot(c.x-x,c.z-z);
+   let kind=c.action,phase=clamp((fraction-.79)/.21),target=f.chaseTarget||f.ball||[c.x,1.2,c.z];
+   const local=new T.Vector3(target[0]-c.x,target[1]-.075,target[2]-c.z).applyAxisAngle(new T.Vector3(0,1,0),-c.heading).toArray();
+   if(fraction>.80&&f.chaseTarget){kind=f.chaseAir?'catch':f.chaseSpeed>12?'dive':f.chaseSpeed>6?'slide':'gather'}
+   if(f.state==='fielding'&&f.fieldKind==='throw'&&fraction>.86){kind='throw';phase=(fraction-.86)/.14}
+   let data=kind==='run'?walkCycle(distance,1,smooth((fraction-.70)/.22)):fieldAction(kind,phase,local);
+   place(r,c.x,c.z,c.heading,kind,phase,data);
+  }else{place(r,x,z,Math.atan2(-x,10-z),'stand',0)}
+ });
  if(fieldFactory){
   const limit=preset==='low'||quality<1.04?1:2;
-  const nearest=fieldActors.map(r=>({r,d:r.root.position.distanceToSquared(camera.position)-(r.action==='dive'||r.action==='catch'?120:0)})).filter(o=>o.d<470).sort((a,b)=>a.d-b.d).slice(0,limit).map(o=>o.r);
+  const nearest=fieldActors.map(r=>({r,d:r.root.position.distanceToSquared(camera.position)-(r.action==='dive'||r.action==='catch'||r.action==='gather'||r.action==='slide'?120:0)})).filter(o=>o.d<470).sort((a,b)=>a.d-b.d).slice(0,limit).map(o=>o.r);
   for(let r of fieldActors){if(nearest.includes(r)){
    try{if(!r.human)r.human=fieldFactory(r);r.human.update();}catch(e){r.human?.restore();fieldFactory=null;console.warn('Field model fallback',e);break}
   }else r.human?.restore();}

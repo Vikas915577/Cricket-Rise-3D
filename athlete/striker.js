@@ -1,5 +1,6 @@
 // Match model sources, credits and licenses: ./source.zip
 import * as T from '../vendor/three.module.min.js';
+import {applyBatterRun,smooth} from './action-motion.js?v=real30b';
 import {GLTFLoader} from './loader.js';
 import {loadAppearance,createAppearance,playerProfile} from './appearance.js?v=real30a';
 import {joints as shotJoints, shots} from './shots.js';
@@ -145,23 +146,16 @@ export async function createStriker(scene){
    }
   }
   if(running){
-   const progress=f.runAnimation*(f.runCount||1),phase=progress*2*Math.PI*10;
-   model.position.set(.66,.048+.054*Math.abs(Math.sin(phase)),batZ);
-   model.rotation.y=Math.floor(progress)%2?Math.PI:0;
-   for(let [side,sign] of [['R',1],['L',-1]]){
-    const thigh=joint['Thigh'+side];if(!thigh)continue;
-    const q=spin.setFromAxisAngle(axis,sign*.61*Math.sin(phase));
-    for(let part of ['Thigh','Shin','Boot']){
-     const o=joint[part+side];remember(o);
-     o.position.sub(original.get(thigh)[0]).applyQuaternion(q).add(original.get(thigh)[0]);o.quaternion.premultiply(q);
-    }
-   }
+   const progress=f.runAnimation*(f.runCount||1),fraction=progress%1||1,stop=smooth((fraction-.86)/.14);
+   model.position.set(.66,.048,batZ);model.rotation.y=Math.floor(Math.max(0,progress-.0001))%2?Math.PI:0;
+   for(const b of Object.values(joint))remember(b);
+   applyBatterRun(joint,progress*19,stop,f.runDive?smooth((fraction-.68)/.28):0);
   }
   model.visible=shadow.visible=true;shadow.position.set(model.position.x,.042,model.position.z+.04);
  }
  function standby(f,x,z,rot,running=false){
   show({...f,cast:[f.cast?.[1]||{}],state:running?'flight':'waiting',runAnimation:running?f.runAnimation:0,miss:true,contact:undefined},0,z);
-  model.position.set(x,.048+(running?.025:0),z);model.rotation.y=rot;shadow.position.set(x,.042,z+.04)
+  model.position.set(x,.048,z);model.rotation.y=rot;shadow.position.set(x,.042,z+.04)
  }
  return {show,standby,appearance,shotCount:shotData?Object.keys(shots).length:2,hide(){model.visible=shadow.visible=false},model}
 }

@@ -1,5 +1,6 @@
 // Original cricket field player, adapted from MakeHuman; source.zip contains credits.
 import * as T from '../vendor/three.module.min.js';
+import {solveLimb} from './action-motion.js?v=real30b';
 import {GLTFLoader} from './loader.js';
 import {rest} from './field-rest.js';
 import {loadAppearance,createAppearance} from './appearance.js?v=real30a';
@@ -87,13 +88,18 @@ export async function createFieldFactory(){
    for(let [i,side] of [[0,'R'],[1,'L']]){
     const a=r.arms[i],l=r.legs[i],shoulder='UpperArm'+side,elbow='Forearm'+side,wrist='Wrist'+side,hip='Thigh'+side,knee='Shin'+side,foot='Boot'+side;
     let anchor=base[shoulder].clone().sub(base.Thorax).applyQuaternion(body).add(torso);
-    let e=segment(shoulder,elbow,anchor,direction(a.shoulder,a.elbow));
-    let h=segment(elbow,wrist,e,direction(a.elbow,a.hand));
+    let desired=position(a.hand);desired.y+=.074;
+    const elbowPole=position(a.elbow).sub(position(a.shoulder));
+    let [e,h]=solveLimb(anchor,desired,base[elbow].distanceTo(base[shoulder]),base[wrist].distanceTo(base[elbow]),elbowPole);
+    segment(shoulder,elbow,anchor,e.clone().sub(anchor).normalize());
+    segment(elbow,wrist,e,h.clone().sub(e).normalize());
     bone[wrist].position.copy(h);bone[wrist].quaternion.copy(bone[elbow].quaternion);
-    // Use the motion rig's actual foot placement, then align knee and thigh to it.
+    // Keep the skinned boots on the same planted targets as the articulated driver.
     let h0=position(l.hip);h0.y+=.088;
-    let k=segment(hip,knee,h0,direction(l.hip,l.knee));
-    let end=segment(knee,foot,k,direction(l.knee,l.foot));
+    let desiredFoot=position(l.foot);desiredFoot.y+=.074;
+    let [k,end]=solveLimb(h0,desiredFoot,base[knee].distanceTo(base[hip]),base[foot].distanceTo(base[knee]),position(l.knee).sub(position(l.hip)));
+    segment(hip,knee,h0,k.clone().sub(h0).normalize());
+    segment(knee,foot,k,end.clone().sub(k).normalize());
     bone[foot].position.copy(end);bone[foot].quaternion.copy(rotation(l.foot));
    }
    const id=r.person||{},key=[r.shirt.color.getHex(),r.trousers.color.getHex(),r.trim.color.getHex(),id.id,id.name].join('|');
