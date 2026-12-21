@@ -131,3 +131,26 @@ body.sideways-cricket .match-card-dialog[open]{position:fixed;inset:auto;top:50%
 #playView.compact-match .focus-toggle{top:4px;min-height:25px!important;padding:3px 6px!important;font-size:10px!important}
 #playView.compact-match .overlay h2{font-size:clamp(30px,5vmin,48px)!important}
 #playView.compact-match .overlay p{font-size:12px!important}
+
+/* Quick response touch HUD: explicit release actions, no duplicate action rows. */
+#playView .controls>.actions{display:none!important}
+.bowl-type-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;grid-column:1/-1}
+.bowl-type-select button{min-height:34px;border:1px solid #6e8892;background:#172e3c;color:#f4f4ea;border-radius:7px;font-weight:800;font-size:11px;touch-action:manipulation;padding:4px}
+.bowl-type-select button[aria-pressed=true]{background:#daee9b;color:#192b20;border-color:#eafac4}
+.release-button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:56px!important;border:2px solid #e3f3b6!important;border-radius:10px!important;background:#cde38c!important;color:#16261d!important;font-weight:900!important;font-size:15px!important;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 #678849}
+.release-button small{font-size:10px;font-weight:700}.release-button:disabled{opacity:.5;box-shadow:none}
+#fieldRelease{margin:5px auto 0;min-width:110px;min-height:44px!important}
+#timingCoach{font-size:11px;color:#bdc8c9;letter-spacing:.06em;text-align:right;min-width:45px}
+#playView[data-timing=ready] #timingCoach{color:#d8ff90}
+#playView[data-timing=ready] #swingButton:not(:disabled),#playView[data-timing=ready] .release-button:not(:disabled){box-shadow:0 0 0 4px #d6ff8a55,0 0 22px #d5ff8a77!important;border-color:#fff!important}
+#playView[data-timing=late] #timingCoach{color:#ffb5a0}
+#playView.compact-match .bowl-type-select button{min-height:28px!important;font-size:10px}
+#playView.compact-match .release-button{min-height:44px!important;font-size:13px}
+#playView.compact-match .timingtitle{display:flex;justify-content:space-between;width:min(40%,285px);white-space:nowrap}
+#playView.compact-match .timingtitle #hint{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:center}
+#playView.compact-match #timingCoach{min-width:31px;font-size:10px}
+#playView.compact-match #fieldRelease{min-height:32px!important}
+#playView.compact-match .field-deck{pointer-events:auto}
+#playView.compact-match #bowlTouch .bowl-options{max-height:calc(100% - 18px)}
+@media(max-height:350px) and (orientation:landscape){#playView.compact-match .bowl-options .stamina-row{display:none}}
+#playView.fielding-live .controls>.actions{display:none!important}
