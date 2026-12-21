@@ -39,17 +39,18 @@ function battingPlan(o,m,random=Math.random){
  const repeat=count(m.bowls.slice(-4),x=>x.signature===signature),reading=repeat*level.read*.055;
  m.bowls.push({signature,type});if(m.bowls.length>8)m.bowls.shift();
  const fatigue=clamp(c.balls/c.maxBalls*.06,0,.06);
- let aggression=clamp(.25+c.pressure*.50-c.risk*.32+reading+(1-accuracy)*.22+(c.stage==='death'?.12:0),.08,.94);
+ const persona=o.batter?.persona|| (o.batter?.role==='Bowler'?'tail':o.batter?.role==='All-rounder'?'finisher':'anchor'),trait=persona==='aggressive'?.17:persona==='finisher'?(c.stage==='death'?.23:-.035):persona==='tail'?-.15:-.075,baseRating=Number(o.batter?.rating)||level.skill;
+ let aggression=clamp(.25+c.pressure*.50-c.risk*.32+reading+(1-accuracy)*.22+(c.stage==='death'?.12:0)+trait,.06,.94);
  const last=m.conceded.slice(-3),lost=count(last,x=>x.w);
  if(lost>=1&&c.pressure<.65)aggression*=.65;
- let style=weighted([{value:'loft',weight:aggression},{value:'drive',weight:.75},{value:'defence',weight:Math.max(.025,.7-aggression-c.pressure*.42)}],random);
+ let style=weighted([{value:'loft',weight:aggression},{value:'drive',weight:persona==='anchor'?1.15:.75},{value:'defence',weight:Math.max(.025,.7-aggression-c.pressure*.42)}],random);
  if(c.stage==='death'&&c.need>c.left*3)style=random()<.8?'loft':'drive';
  const dirs=[-1.5,-.75,0,.75,1.5];
  // Direction prefers open channels and delivery line, not an observed future outcome.
  let aim=weighted(dirs.map(a=>({value:a,weight:1+(Math.sign(a)===Math.sign(d.line||0)?.6:0)+(o.fieldLayout==='boundary'&&Math.abs(a)<1?.55:0)+(o.fieldLayout==='close'&&Math.abs(a)>1?.7:0)})),random);
  const error=(random()-.5)*Math.max(.08,level.spread+accuracy*.13-reading+fatigue)+(style==='loft'&&accuracy>.75?(random()-.5)*.035:0);
- const progress=clamp(.82+error,.55,1),skill=clamp(level.skill+repeat*2-c.risk*4-fatigue*25,45,94);
- return {style,aim,progress,skill,power:style==='loft'?1.08+aggression*.12:style==='defence'?.85:1,foot:d.land>9?'back':'front',reason:repeat>=2?'Batter anticipating repeated delivery':c.pressure>.65?'Batter attacking required rate':lost?'Batter rebuilding after a wicket':c.stage==='powerplay'?'Batter seeking gaps':'Batter rotating strike',aggression,stage:c.stage};
+ const progress=clamp(.82+error,.55,1),skill=clamp(level.skill*.56+baseRating*.44+repeat*2-c.risk*4-fatigue*25,40,96);
+ return {style,aim,progress,skill,power:style==='loft'?1.08+aggression*.12:style==='defence'?.85:1,foot:d.land>9?'back':'front',reason:repeat>=2?'Batter anticipating repeated delivery':c.pressure>.65?'Batter attacking required rate':lost?'Batter rebuilding after a wicket':persona==='aggressive'?'Aggressive opener seeking boundaries':persona==='anchor'?'Anchor rotating strike':persona==='finisher'?'Finisher looking for gaps':'Tail-ender protecting wicket',aggression,stage:c.stage};
 }
 function summary(o,m){let c=context(o),recent=(o.innings==='bat'?m.scored:m.conceded).slice(-6),total=recent.reduce((n,x)=>n+x.runs,0),dots=count(recent,x=>x.runs===0&&!x.w),wk=count(recent,x=>x.w),bounds=count(recent,x=>x.runs>=4);return {stage:c.stage==='powerplay'?'Powerplay':c.stage==='death'?'Closing overs':'Middle overs',pressure:c.target===null?'Set a total':c.pressure>.65?'High pressure':c.pressure>.3?'Building pressure':'Controlled',recentRuns:total,dots,wickets:wk,boundaries:bounds,required:c.target===null?null:c.rr};}
 g.CricketTactics={memory,context,observe,bowlPlan,battingPlan,summary};
